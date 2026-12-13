@@ -1315,19 +1315,30 @@ function bpV(){
   ${L.map(row).join("")}<p class="note">Подарки из батл пасса попадают в инвентарь, кейсы — во вкладку «Кейсы».</p>`;
 }
 function promoV(){
-  return `<h2>Промокоды</h2><div class="row"><input id="pc" placeholder="Введи промокод" autocapitalize="characters" style="text-transform:uppercase"><button type="button" onclick="this.textContent='Проверяю…';window.rubupRedeemPromo()" style="background:var(--ac);color:var(--on-ac)">Применить</button></div>
+  return `<h2>Промокоды</h2><div class="row"><input id="pc" placeholder="Введи промокод" autocapitalize="characters" style="text-transform:uppercase"><button type="button" onclick="this.textContent='Проверяю…';window.rubupRedeemPromo().finally(()=>this.textContent='Применить')" style="background:var(--ac);color:var(--on-ac)">Применить</button></div>
   <div id="pww" class="row" style="display:none"><input id="pw" type="password" placeholder="Пароль" autocomplete="off"></div><p class="mut">Каждый код работает один раз. Новые промокоды публикуем в канале.</p>${TG}`;
 }
 const RUBUP_SB_URL="https://jvynufsieglvacbuluvz.supabase.co";
 const RUBUP_SB_KEY="sb_publishable_Ip5CB2SeJOyEcwMIamGzEw_K7TKoLSc";
 async function redeemSharedPromo(code){
-  const response=await fetch(RUBUP_SB_URL+"/rest/v1/rpc/redeem_rubup_promo",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+RUBUP_SB_KEY},
-    body:JSON.stringify({p_code:code})
-  });
-  if(!response.ok)throw new Error("Supabase "+response.status);
-  return response.json();
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(RUBUP_SB_URL+"/rest/v1/rpc/redeem_rubup_promo",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+RUBUP_SB_KEY},
+      body:JSON.stringify({p_code:code}),
+      signal:controller.signal
+    });
+    if(!response.ok){
+      const detail=await response.text().catch(()=>"");
+      throw new Error("Supabase "+response.status+(detail?" — "+detail.slice(0,180):""));
+    }
+    return await response.json();
+  }catch(e){
+    if(e.name==="AbortError")throw new Error("Supabase не ответил за 15 секунд");
+    throw e;
+  }finally{clearTimeout(timer);}
 }
 function applyPromoReward(type,value){
   S.tok=S.tok||{};
