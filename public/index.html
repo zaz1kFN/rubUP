@@ -1318,7 +1318,30 @@ function promoV(){
   return `<h2>Промокоды</h2><div class="row"><input id="pc" placeholder="Введи промокод" autocapitalize="characters" style="text-transform:uppercase"><button type="button" onclick="window.rubupRedeemPromo()" style="background:var(--ac);color:var(--on-ac)">Применить</button></div>
   <div id="pww" class="row" style="display:none"><input id="pw" type="password" placeholder="Пароль" autocomplete="off"></div><p class="mut">Каждый код работает один раз. Новые промокоды публикуем в канале.</p>${TG}`;
 }
-function promo(){
+const RUBUP_SB_URL="https://jvynufsieglvacbuluvz.supabase.co";
+const RUBUP_SB_KEY="sb_publishable_Ip5CB2SeJOyEcwMIamGzEw_K7TKoLSc";
+async function redeemSharedPromo(code){
+  const response=await fetch(RUBUP_SB_URL+"/rest/v1/rpc/redeem_rubup_promo",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+RUBUP_SB_KEY},
+    body:JSON.stringify({p_code:code})
+  });
+  if(!response.ok)throw new Error("Supabase "+response.status);
+  return response.json();
+}
+function applyPromoReward(type,value){
+  S.tok=S.tok||{};
+  if(type==="c"){
+    const amount=Math.floor(Number(value)||0);
+    if(amount<1)throw new Error("Некорректная награда");
+    S.stars=(Number(S.stars)||0)+amount;dispS=S.stars;save();toast("Зачислено +"+fmt(amount)+" ⭐");
+  }else if(type==="t"){
+    const id=String(value||"");
+    if(!C.some(c=>c.id===id&&!c.free))throw new Error("Неизвестный кейс в награде");
+    S.tok[id]=(S.tok[id]||0)+1;save();toast("Выдан кейс: "+((C.find(c=>c.id===id)||{}).n||id));
+  }else throw new Error("Неизвестный тип награды");
+}
+async function promo(){
   const field=$("#pc");
   if(!field)return toast("Поле промокода не найдено");
   const code=String(field.value||"").trim().replace(/\s+/g,"").replace(/-+$/g,"").toUpperCase();
@@ -1327,28 +1350,28 @@ function promo(){
   S.used=Array.isArray(S.used)?S.used:[];S.tok=S.tok||{};S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
   const v=hs(code);
   if(v==ADH||v==ADH2||v==ADH3)return adGate();
-  const r=Object.prototype.hasOwnProperty.call(P,v)?P[v]:(Object.prototype.hasOwnProperty.call(S.cp,v)?S.cp[v]:null);
-  if(!Array.isArray(r)||!r.length)return toast("Такого промокода нет");
-  if(S.used.includes(v))return toast("Этот промокод уже активирован");
-  if(r[2]&&r[0]!=="t"){
-    const pw=$("#pw"),pv=pw?pw.value:"";
-    const row=$("#pww");if(row)row.style.display="";
-    if(hs(pv)!==r[2])return toast(pv?"Неверный пароль":"Введи пароль и нажми «Применить» ещё раз");
+  const local=Object.prototype.hasOwnProperty.call(P,v)?P[v]:(Object.prototype.hasOwnProperty.call(S.cp,v)?S.cp[v]:null);
+  if(Array.isArray(local)&&local.length){
+    if(S.used.includes(v))return toast("Этот промокод уже активирован");
+    if(local[2]&&local[0]!=="t"){
+      const pw=$("#pw"),pv=pw?pw.value:"";
+      const row=$("#pww");if(row)row.style.display="";
+      if(hs(pv)!==local[2])return toast(pv?"Неверный пароль":"Введи пароль и нажми «Применить» ещё раз");
+    }
+    S.used.push(v);
+    if(local[0]==="n"){save();return auto()}
+    try{applyPromoReward(local[0],local[0]==="t"?local[1]:local[1]);}catch(e){S.used=S.used.filter(x=>x!==v);save();return toast(e.message)}
+    render();return;
   }
-  S.used.push(v);
-  if(r[0]==="n"){save();return auto()}
-  if(r[0]==="t"){
-    const count=Math.max(1,Number(r[2])||1);
-    S.tok[r[1]]=(S.tok[r[1]]||0)+count;
-    save();toast("Выдано: «"+((C.find(c=>c.id==r[1])||{}).n||r[1])+"» ×"+count);
-  }else if(r[0]==="c"){
-    const amount=Math.floor(Number(r[1])||0);
-    if(amount<1){S.used=S.used.filter(x=>x!==v);save();return toast("У промокода некорректная награда")}
-    S.stars+=amount;dispS=S.stars;save();toast("Зачислено +"+fmt(amount)+" ⭐");
-  }else{
-    S.used=S.used.filter(x=>x!==v);save();return toast("Неизвестный тип награды");
+  try{
+    const result=await redeemSharedPromo(code);
+    if(!result||result.ok!==true)return toast("Такого промокода нет или он отключён");
+    applyPromoReward(result.reward_type,String(result.reward_value));
+    render();
+  }catch(e){
+    console.error("RubUP shared promo:",e);
+    toast("Не удалось проверить промокод. Попробуй позже");
   }
-  render();
 }
 window.rubupRedeemPromo=promo;
 function invV(){
