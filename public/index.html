@@ -576,7 +576,7 @@ nav button.on{color:#fff}
 
 var SERVER_URL="";
 var SRVSAVED="";try{var _m=/[?&]server=([^&#]+)/.exec(location.search);if(_m){var _s=decodeURIComponent(_m[1]);if(/^https?:\/\/[A-Za-z0-9.\-:\[\]]+\/?$/.test(_s))localStorage.setItem("rubup_srv",_s)}SRVSAVED=localStorage.getItem("rubup_srv")||""}catch(e){}
-var GSRV=(SERVER_URL||(/^https?:$/.test(location.protocol)?location.origin:"")||SRVSAVED).replace(/\/+$/,"");
+var GSRV=(SERVER_URL||SRVSAVED||(/^https?:$/.test(location.protocol)?location.origin:"")).replace(/\/+$/,"");
 var SESK="rubup_session",LIVEK="rubup_live",SKIPK="rubup_skip";
 function gRead(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function gWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -1592,29 +1592,24 @@ let admVerified=false;
 function admToken(){try{return localStorage.getItem("rubup_admin_token")||""}catch(e){return ""}}
 function admOk(){try{const e=+(localStorage.getItem("rubup_admin_exp")||0);return admVerified&&!!admToken()&&e>Date.now()}catch(e){return false}}
 function admClear(){admVerified=false;try{localStorage.removeItem("rubup_admin_token");localStorage.removeItem("rubup_admin_exp")}catch(e){}}
-const ADE={mail_off:"Почта на сервере не настроена",slow_down:"Слишком часто. Подожди несколько минут",mail_fail:"Не удалось отправить письмо",bad_code:"Неверный код",expired:"Код истёк, запроси новый",too_many:"Слишком много попыток, запроси новый код",nocode:"Сначала запроси код",net:"Нет связи с сервером",nosrv:"Сервер не подключён"};
+const ADE={admin_off:"Пароль администратора не настроен на сервере",slow_down:"Слишком много попыток. Подожди 15 минут",bad_password:"Неверный пароль",net:"Нет связи с сервером",nosrv:"Сервер не подключён"};
 function admApi(p,b){if(!GSRV)return Promise.resolve({error:"nosrv"});return fetch(GSRV+p,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({error:"net"}))}
 async function admCheckSession(){const t=admToken();if(!t||!GSRV)return false;try{const r=await fetch(GSRV+"/api/admin/session",{headers:{Authorization:"Bearer "+t}});if(!r.ok)return false;const j=await r.json();return !!j.ok}catch(e){return false}}
 const adMsg=(t,ok)=>{const e=$("#agE");if(e){e.textContent=t||"";e.className="ae"+(ok?" ao":"")}};
 function adGate(){
   if(admToken()){admCheckSession().then(ok=>{if(ok){admVerified=true;go("admin")}else{admClear();adGate()}});return}
   let g=$("#adg");if(!g){g=document.createElement("div");g.id="adg";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");document.body.appendChild(g)}
-  g.innerHTML=`<div class="agb"><h3>Вход в админ-панель</h3><p class="mut">Отправим одноразовый код на почту владельца. Код действует 10 минут.</p><button class="big" id="agS" onclick="adSend()">Отправить код на почту</button><div id="agC" style="display:none"><input id="agI" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" onkeydown="if(event.key=='Enter')adVerifyMail()"><button class="big" onclick="adVerifyMail()">Войти</button></div><p class="ae" id="agE" role="alert"></p><button class="ax" onclick="adGateClose()">Закрыть</button></div>`;
-  g.classList.add("on");
+  g.innerHTML=`<div class="agb"><h3>Вход в админ-панель</h3><p class="mut">Введи постоянный пароль администратора.</p><input id="agP" type="password" autocomplete="current-password" maxlength="256" placeholder="Пароль администратора" onkeydown="if(event.key=='Enter')adPasswordLogin()"><button class="big" id="agS" onclick="adPasswordLogin()">Войти</button><p class="ae" id="agE" role="alert"></p><button class="ax" onclick="adGateClose()">Закрыть</button></div>`;
+  g.classList.add("on");setTimeout(()=>{const p=$("#agP");if(p)p.focus()},50);
 }
 function adGateClose(){const g=$("#adg");if(g)g.classList.remove("on")}
-async function adSend(){
-  const b=$("#agS");b.disabled=true;b.textContent="Отправляем…";adMsg("");
-  const r=await admApi("/api/admin/code");
-  if(r.ok){adMsg("Код отправлен. Проверь почту, в том числе папку «Спам».",1);$("#agC").style.display="grid";$("#agI").focus();b.textContent="Отправить ещё раз";setTimeout(()=>{if(b.isConnected)b.disabled=false},30000)}
-  else{adMsg(ADE[r.error]||"Ошибка, попробуй позже");b.disabled=false;b.textContent="Отправить код на почту"}
-}
-async function adVerifyMail(){
-  const c=$("#agI").value.replace(/\D/g,"");if(c.length!=6)return adMsg("Введи 6 цифр из письма");
-  const r=await admApi("/api/admin/verify",{code:c});
-  if(!r.ok||!r.token)return adMsg(ADE[r.error]||"Ошибка авторизации");
+async function adPasswordLogin(){
+  const p=$("#agP"),b=$("#agS");if(!p||!p.value)return adMsg("Введи пароль администратора");
+  b.disabled=true;b.textContent="Проверяем…";adMsg("");
+  const r=await admApi("/api/admin/login",{password:p.value});
+  if(!r.ok||!r.token){adMsg(ADE[r.error]||"Ошибка авторизации");b.disabled=false;b.textContent="Войти";p.focus();return}
   try{localStorage.setItem("rubup_admin_token",r.token);localStorage.setItem("rubup_admin_exp",String(Date.now()+(r.ttl||432e5)))}catch(e){}
-  admVerified=true;adGateClose();adLog("Вход в админ-панель");save();toast("Админ-доступ открыт");go("admin");
+  p.value="";admVerified=true;adGateClose();adLog("Вход в админ-панель");save();toast("Админ-доступ открыт");go("admin");
 }
 let adT="ov";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
