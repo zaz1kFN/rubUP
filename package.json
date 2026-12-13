@@ -1,0 +1,9 @@
+{
+  "name": "rubup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RubUP app and API",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
