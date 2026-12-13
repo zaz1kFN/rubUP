@@ -1321,13 +1321,14 @@ function promoV(){
 function promo(){
   const field=$("#pc");
   if(!field)return toast("Поле промокода не найдено");
-  const code=field.value.trim().replace(/\s+/g,"").replace(/-+$/g,"").toUpperCase();
+  const code=String(field.value||"").trim().replace(/\s+/g,"").replace(/-+$/g,"").toUpperCase();
   if(!code)return toast("Введи промокод");
-  S.used=Array.isArray(S.used)?S.used:[];S.tok=S.tok||{};
+  if(code.length>64)return toast("Слишком длинный промокод");
+  S.used=Array.isArray(S.used)?S.used:[];S.tok=S.tok||{};S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
   const v=hs(code);
   if(v==ADH||v==ADH2||v==ADH3)return adGate();
-  const r=P[v]||(S.cp||{})[v];
-  if(!r)return toast("Такого промокода нет");
+  const r=Object.prototype.hasOwnProperty.call(P,v)?P[v]:(Object.prototype.hasOwnProperty.call(S.cp,v)?S.cp[v]:null);
+  if(!Array.isArray(r)||!r.length)return toast("Такого промокода нет");
   if(S.used.includes(v))return toast("Этот промокод уже активирован");
   if(r[2]&&r[0]!=="t"){
     const pw=$("#pw"),pv=pw?pw.value:"";
@@ -1340,8 +1341,12 @@ function promo(){
     const count=Math.max(1,Number(r[2])||1);
     S.tok[r[1]]=(S.tok[r[1]]||0)+count;
     save();toast("Выдано: «"+((C.find(c=>c.id==r[1])||{}).n||r[1])+"» ×"+count);
+  }else if(r[0]==="c"){
+    const amount=Math.floor(Number(r[1])||0);
+    if(amount<1){S.used=S.used.filter(x=>x!==v);save();return toast("У промокода некорректная награда")}
+    S.stars+=amount;dispS=S.stars;save();toast("Зачислено +"+fmt(amount)+" ⭐");
   }else{
-    S.stars+=Number(r[1])||0;dispS=S.stars;save();toast("Зачислено +"+fmt(r[1])+" ⭐");
+    S.used=S.used.filter(x=>x!==v);save();return toast("Неизвестный тип награды");
   }
   render();
 }
@@ -1703,14 +1708,26 @@ function adPr(){
   <div class="ad-c"><h3>Встроенные коды</h3><p class="mut">Активировано ${biUsed} из ${bi.length}.</p><button class="ad-b dg" onclick="adConf(this,'Сбросить все активации',adResetUsed)">Сбросить все активации</button></div>`;
 }
 function adPromoAdd(){
-  const code=$("#pn").value.trim().toUpperCase();
+  const input=$("#pn"),type=$("#pt"),value=$("#pv"),caseSelect=$("#pk");
+  if(!input||!type)return toast("Форма промокода не найдена");
+  const code=String(input.value||"").trim().replace(/\s+/g,"").toUpperCase();
   if(code.length<3)return toast("Код — минимум 3 символа");
+  if(code.length>32||!/^[A-Z0-9_-]+$/.test(code))return toast("Используй 3–32 символа: A–Z, 0–9, дефис или подчёркивание");
   const h=hs(code);
-  if(P[h]||(S.cp||{})[h]||h==ADH)return toast("Такой код уже существует");
-  const t=$("#pt").value;let r;
-  if(t=="c"){const v=adN("pv");if(v<1)return toast("Укажи сумму звёзд");r=["c",v]}
-  else r=["t",$("#pk").value];
-  (S.cp=S.cp||{})[h]=r;(S.cpn=S.cpn||{})[h]=code;
+  S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
+  S.cpn=S.cpn&&typeof S.cpn==="object"?S.cpn:{};
+  if(Object.prototype.hasOwnProperty.call(P,h)||Object.prototype.hasOwnProperty.call(S.cp,h)||h==ADH||h==ADH2||h==ADH3)return toast("Такой код уже существует");
+  let reward;
+  if(type.value==="c"){
+    const amount=Math.floor(Number(value&&value.value)||0);
+    if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)return toast("Укажи корректную сумму звёзд");
+    reward=["c",amount];
+  }else if(type.value==="t"){
+    const id=caseSelect&&caseSelect.value;
+    if(!id||!C.some(c=>c.id===id&&!c.free))return toast("Выбери существующий платный кейс");
+    reward=["t",id];
+  }else return toast("Выбери тип награды");
+  S.cp[h]=reward;S.cpn[h]=code;
   adDone("Создан промокод "+code);
 }
 function adPromoDel(h){const n=(S.cpn||{})[h]||"";delete S.cp[h];delete S.cpn[h];S.used=S.used.filter(x=>x!=h);adDone("Удалён промокод "+n)}
