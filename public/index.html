@@ -1315,7 +1315,7 @@ function bpV(){
   ${L.map(row).join("")}<p class="note">Подарки из батл пасса попадают в инвентарь, кейсы — во вкладку «Кейсы».</p>`;
 }
 function promoV(){
-  return `<h2>Промокоды</h2><div class="row"><input id="pc" placeholder="Введи промокод" autocapitalize="characters" style="text-transform:uppercase"><button type="button" onclick="window.rubupRedeemPromo()" style="background:var(--ac);color:var(--on-ac)">Применить</button></div>
+  return `<h2>Промокоды</h2><div class="row"><input id="pc" placeholder="Введи промокод" autocapitalize="characters" style="text-transform:uppercase"><button type="button" onclick="this.textContent='Проверяю…';window.rubupRedeemPromo()" style="background:var(--ac);color:var(--on-ac)">Применить</button></div>
   <div id="pww" class="row" style="display:none"><input id="pw" type="password" placeholder="Пароль" autocomplete="off"></div><p class="mut">Каждый код работает один раз. Новые промокоды публикуем в канале.</p>${TG}`;
 }
 const RUBUP_SB_URL="https://jvynufsieglvacbuluvz.supabase.co";
@@ -1342,6 +1342,7 @@ function applyPromoReward(type,value){
   }else throw new Error("Неизвестный тип награды");
 }
 async function promo(){
+  toast("Кнопка сработала: проверяю промокод…");
   const field=$("#pc");
   if(!field)return toast("Поле промокода не найдено");
   const code=String(field.value||"").trim().replace(/\s+/g,"").replace(/-+$/g,"").toUpperCase();
