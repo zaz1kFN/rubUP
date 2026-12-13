@@ -1361,7 +1361,7 @@ async function promo(){
   if(code.length>64)return toast("Слишком длинный промокод");
   S.used=Array.isArray(S.used)?S.used:[];S.tok=S.tok||{};S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
   const v=hs(code);
-  if(v==ADH||v==ADH2||v==ADH3)return adGate();
+  if((typeof ADH!=="undefined"&&v===ADH)||(typeof ADH2!=="undefined"&&v===ADH2)||(typeof ADH3!=="undefined"&&v===ADH3))return adGate();
   const local=Object.prototype.hasOwnProperty.call(P,v)?P[v]:(Object.prototype.hasOwnProperty.call(S.cp,v)?S.cp[v]:null);
   if(Array.isArray(local)&&local.length){
     if(S.used.includes(v))return toast("Этот промокод уже активирован");
@@ -1751,7 +1751,7 @@ function adPromoAdd(){
   const h=hs(code);
   S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
   S.cpn=S.cpn&&typeof S.cpn==="object"?S.cpn:{};
-  if(Object.prototype.hasOwnProperty.call(P,h)||Object.prototype.hasOwnProperty.call(S.cp,h)||h==ADH||h==ADH2||h==ADH3)return toast("Такой код уже существует");
+  if(Object.prototype.hasOwnProperty.call(P,h)||Object.prototype.hasOwnProperty.call(S.cp,h)||(typeof ADH!=="undefined"&&h===ADH)||(typeof ADH2!=="undefined"&&h===ADH2)||(typeof ADH3!=="undefined"&&h===ADH3))return toast("Такой код уже существует");
   let reward;
   if(type.value==="c"){
     const amount=Math.floor(Number(value&&value.value)||0);
