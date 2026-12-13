@@ -1,6 +1,6 @@
 // RubUP: сервер и сайт в ОДНОМ файле. Запуск: node RubUP.html (или открой этот файл в браузере как сайт) (http://localhost:3000)
 // Настройки: PORT, DATA_DIR, ROOMS, INVITE_CODES, REG_PER_DAY, TRUST_PROXY, STREAM_KEY (см. README)
-// Вход в админку по коду на почту: SMTP_HOST, SMTP_USER, SMTP_PASS (+ SMTP_PORT=465, SMTP_FROM, ADMIN_EMAIL). Для Gmail: smtp.gmail.com и «пароль приложения»
+// Вход в админку по постоянному паролю: задайте ADMIN_PASSWORD в настройках хостинга.
 'use strict';
 /* RubUP server: аккаунты (код + пароль), облачное сохранение и прямой эфир NFT (SSE).
    Без зависимостей. Node 18+. Запуск: node server.js */
@@ -220,74 +220,46 @@ async function save(req, res) {
   json(res, 200, { ok: true });
 }
 
-/* ---------- вход в админку по коду на почту ---------- */
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || ''; 
-const SMTP_HOST = process.env.SMTP_HOST || '';        // Gmail: smtp.gmail.com
-const SMTP_PORT = +process.env.SMTP_PORT || 465;      // порт с шифрованием TLS
-const SMTP_USER = process.env.SMTP_USER || '';        // Gmail: адрес почты-отправителя
-const SMTP_PASS = process.env.SMTP_PASS || '';        // Gmail: «пароль приложения», не обычный пароль
-const SMTP_FROM = process.env.SMTP_FROM || SMTP_USER;
-const MAIL_OK = !!(ADMIN_EMAIL && SMTP_HOST && SMTP_USER && SMTP_PASS);
-const ADM_CODE_TTL = 10 * 60e3, ADM_SESSION_TTL = 12 * 36e5;
-let admCode = null; // { h, salt, exp, tries }: в памяти хранится только хэш кода
-const adminSessions = new Map(); // sha256(token) -> expiry; raw tokens never stored
+/* ---------- постоянный пароль администратора ---------- */
+// Установи ADMIN_PASSWORD в Environment Variables хостинга. Никогда не коммить пароль.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADM_SESSION_TTL = 12 * 36e5;
+const ADMIN_PASSWORD_SALT = crypto.randomBytes(16).toString('hex');
+const ADMIN_PASSWORD_HASH = ADMIN_PASSWORD ? crypto.scryptSync(ADMIN_PASSWORD, ADMIN_PASSWORD_SALT, 32) : null;
+const adminSessions = new Map(); // sha256(token) -> expiry
 
-function smtpSend(to, subject, text) {
-  return new Promise((resolve, reject) => {
-    const sock = require('tls').connect({ host: SMTP_HOST, port: SMTP_PORT, servername: SMTP_HOST });
-    sock.setEncoding('utf8');
-    sock.setTimeout(15000, () => { sock.destroy(); reject(new Error('smtp timeout')); });
-    let buf = '', waiter = null;
-    const pump = () => {
-      const m = waiter && buf.match(/^(?:\d{3}-[^\r\n]*\r\n)*\d{3} [^\r\n]*\r\n/);
-      if (m) { buf = buf.slice(m[0].length); const w = waiter; waiter = null; w(m[0]); }
-    };
-    sock.on('data', d => { buf += d; pump(); });
-    sock.on('error', reject);
-    const read = () => new Promise(r => { waiter = r; pump(); });
-    const cmd = async (c, ok) => {
-      if (c) sock.write(c + '\r\n');
-      const r = await read();
-      if (!r.startsWith(ok)) throw new Error('smtp: ' + r.trim().slice(0, 80));
-    };
-    const b64 = x => Buffer.from(x, 'utf8').toString('base64');
-    (async () => {
-      await cmd('', '220'); await cmd('EHLO rubup', '250');
-      await cmd('AUTH LOGIN', '334'); await cmd(b64(SMTP_USER), '334'); await cmd(b64(SMTP_PASS), '235');
-      await cmd('MAIL FROM:<' + SMTP_FROM + '>', '250'); await cmd('RCPT TO:<' + to + '>', '250'); await cmd('DATA', '354');
-      const msg = ['From: RubUP <' + SMTP_FROM + '>', 'To: <' + to + '>', 'Subject: =?UTF-8?B?' + b64(subject) + '?=', 'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(text).replace(/.{76}/g, '$&\r\n')].join('\r\n');
-      await cmd(msg + '\r\n.', '250');
-      sock.write('QUIT\r\n'); sock.end(); resolve();
-    })().catch(e => { sock.destroy(); reject(e); });
-  });
-}
-
-async function adminCode(req, res) {
-  if (!MAIL_OK) return fail(res, 503, 'mail_off');
+async function adminLogin(req, res) {
+  let b; try { b = await body(req, 2048); } catch (e) { return fail(res, 400, 'bad_request'); }
   const ip = clientIp(req);
-  if (!hit('admc:' + ip, 3, 10 * 60e3) || !hit('admc:all', 8, 36e5)) return fail(res, 429, 'slow_down');
-  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0'), salt = crypto.randomBytes(8).toString('hex');
+  if (!hit('admin-login:' + ip, 5, 15 * 60e3)) return fail(res, 429, 'slow_down');
+  if (!ADMIN_PASSWORD_HASH) return fail(res, 503, 'admin_off');
+  const password = String(b.password || '');
+  if (!password || password.length > 256) return fail(res, 401, 'bad_password');
+  let ok = false;
   try {
-    await smtpSend(ADMIN_EMAIL, 'Код входа в админ-панель RubUP', 'Код входа: ' + code + '\nОн действует 10 минут. Запрос пришёл с адреса ' + ip + '.\nЕсли это были не вы, просто проигнорируйте письмо.');
-  } catch (e) { console.error('mail', e.message); return fail(res, 502, 'mail_fail'); }
-  admCode = { h: sha(salt + code), salt, exp: Date.now() + ADM_CODE_TTL, tries: 0 };
-  json(res, 200, { ok: true });
-}
-async function adminVerify(req, res) {
-  let b; try { b = await body(req, 512); } catch (e) { return fail(res, 400, 'bad_request'); }
-  if (!hit('admv:' + clientIp(req), 12, 10 * 60e3)) return fail(res, 429, 'slow_down');
-  const c = admCode;
-  if (!c) return fail(res, 400, 'nocode');
-  if (c.exp < Date.now()) { admCode = null; return fail(res, 400, 'expired'); }
-  if (++c.tries > 5) { admCode = null; return fail(res, 429, 'too_many'); }
-  const code = String(b.code || '').replace(/\D/g, '').slice(0, 6);
-  if (code.length !== 6 || !crypto.timingSafeEqual(Buffer.from(sha(c.salt + code)), Buffer.from(c.h))) return fail(res, 400, 'bad_code');
-  admCode = null;
+    const candidate = await scrypt(password, ADMIN_PASSWORD_SALT);
+    ok = crypto.timingSafeEqual(candidate, ADMIN_PASSWORD_HASH);
+  } catch (e) {}
+  if (!ok) return fail(res, 401, 'bad_password');
+  buckets.delete('admin-login:' + ip);
   const token = crypto.randomBytes(32).toString('hex');
   adminSessions.set(sha(token), Date.now() + ADM_SESSION_TTL);
-  json(res, 200, { ok: true, token, ttl: ADM_SESSION_TTL });
+  return json(res, 200, { ok: true, token, ttl: ADM_SESSION_TTL });
 }
+function adminSession(req, res) {
+  const m = /^Bearer ([a-f0-9]{64})$/i.exec(req.headers.authorization || '');
+  const key = m && sha(m[1]), exp = key && adminSessions.get(key);
+  if (!exp || exp < Date.now()) { if (key) adminSessions.delete(key); return fail(res, 401, 'bad_admin_session'); }
+  return json(res, 200, { ok: true, ttl: exp - Date.now() });
+}
+async function adminLogout(req, res) {
+  let b = {}; try { b = await body(req, 1024); } catch (e) {}
+  const m = /^Bearer ([a-f0-9]{64})$/i.exec(req.headers.authorization || '');
+  const key = (m && sha(m[1])) || (typeof b.token === 'string' && /^[a-f0-9]{64}$/i.test(b.token) ? sha(b.token) : null);
+  if (key) adminSessions.delete(key);
+  return json(res, 200, { ok: true });
+}
+setInterval(() => { const now = Date.now(); for (const [k, exp] of adminSessions) if (exp < now) adminSessions.delete(k); }, 15 * 60e3).unref();
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -347,19 +319,9 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/stream' && req.method === 'GET') return stream(req, res, q);
     if (p === '/api/drop' && req.method === 'POST') return drop(req, res);
 
-    if (p === '/api/admin/code' && req.method === 'POST') return adminCode(req, res);
-    if (p === '/api/admin/verify' && req.method === 'POST') return adminVerify(req, res);
-    if (p === '/api/admin/session' && req.method === 'GET') {
-      const m = /^Bearer ([a-f0-9]{64})$/i.exec(req.headers.authorization || '');
-      const exp = m && adminSessions.get(sha(m[1]));
-      if (!exp || exp < Date.now()) { if (m) adminSessions.delete(sha(m[1])); return fail(res, 401, 'bad_admin_session'); }
-      return json(res, 200, { ok: true, ttl: exp - Date.now() });
-    }
-    if (p === '/api/admin/logout' && req.method === 'POST') {
-      let b = {}; try { b = await body(req, 1024); } catch (e) {}
-      if (typeof b.token === 'string') adminSessions.delete(sha(b.token));
-      return json(res, 200, { ok: true });
-    }
+    if (p === '/api/admin/login' && req.method === 'POST') return adminLogin(req, res);
+    if (p === '/api/admin/session' && req.method === 'GET') return adminSession(req, res);
+    if (p === '/api/admin/logout' && req.method === 'POST') return adminLogout(req, res);
 
     fail(res, 404, 'not_found');
   } catch (e) {
@@ -370,7 +332,7 @@ const server = http.createServer(async (req, res) => {
 server.headersTimeout = 20000; server.requestTimeout = 0; server.keepAliveTimeout = 65000;
 server.listen(PORT, () => console.log('RubUP server: http://localhost:' + PORT + '  (серверов эфира: ' + ROOMS + ', приглашения: ' + (INVITES.length ? 'нужны' : 'не нужны') + ')'));
 
-if (!MAIL_OK) console.log('Вход в админку по коду: почта не настроена. Задай SMTP_HOST, SMTP_USER, SMTP_PASS (Gmail: smtp.gmail.com и пароль приложения).');
+if (!ADMIN_PASSWORD_HASH) console.log('ВНИМАНИЕ: ADMIN_PASSWORD не задан — вход в админ-панель отключён.');
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { flushSync(); process.exit(0); });
 process.on('exit', flushSync);
 
