@@ -1586,30 +1586,32 @@ async function checkDep(m){
 }
 setInterval(()=>{if(API&&S.tg&&!busy)checkDep()},15000);
 // ===== Админ-панель =====
-/* Админ-доступ: только одноразовый код, выданный сервером. Никаких паролей/хэшей в клиенте. */
-const ADMASK="адрес администратора";
+/* Локальная авторизация админки. Это защита интерфейса, не серверная безопасность. */
+const ADMIN_LOCAL_HASH="cdcc0b900d60bf21d51abff54b1920004c639874acd038e0adf72156a4bc9efb";
 let admVerified=false;
-function admToken(){try{return localStorage.getItem("rubup_admin_token")||""}catch(e){return ""}}
-function admOk(){try{const e=+(localStorage.getItem("rubup_admin_exp")||0);return admVerified&&!!admToken()&&e>Date.now()}catch(e){return false}}
-function admClear(){admVerified=false;try{localStorage.removeItem("rubup_admin_token");localStorage.removeItem("rubup_admin_exp")}catch(e){}}
-const ADE={admin_off:"Пароль администратора не настроен на сервере",slow_down:"Слишком много попыток. Подожди 15 минут",bad_password:"Неверный пароль",net:"Нет связи с сервером",nosrv:"Сервер не подключён"};
-function admApi(p,b){if(!GSRV)return Promise.resolve({error:"nosrv"});return fetch(GSRV+p,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(b||{})}).then(r=>r.json()).catch(()=>({error:"net"}))}
-async function admCheckSession(){const t=admToken();if(!t||!GSRV)return false;try{const r=await fetch(GSRV+"/api/admin/session",{headers:{Authorization:"Bearer "+t}});if(!r.ok)return false;const j=await r.json();return !!j.ok}catch(e){return false}}
+function admToken(){try{return localStorage.getItem("rubup_admin_local")||""}catch(e){return ""}}
+function admOk(){try{return admVerified&&admToken()==="unlocked"&&+(localStorage.getItem("rubup_admin_exp")||0)>Date.now()}catch(e){return false}}
+function admClear(){admVerified=false;try{localStorage.removeItem("rubup_admin_local");localStorage.removeItem("rubup_admin_exp")}catch(e){}}
 const adMsg=(t,ok)=>{const e=$("#agE");if(e){e.textContent=t||"";e.className="ae"+(ok?" ao":"")}};
 function adGate(){
-  if(admToken()){admCheckSession().then(ok=>{if(ok){admVerified=true;go("admin")}else{admClear();adGate()}});return}
+  if(admToken()==="unlocked"&&+(localStorage.getItem("rubup_admin_exp")||0)>Date.now()){admVerified=true;go("admin");return}
+  admClear();
   let g=$("#adg");if(!g){g=document.createElement("div");g.id="adg";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");document.body.appendChild(g)}
-  g.innerHTML=`<div class="agb"><h3>Вход в админ-панель</h3><p class="mut">Введи постоянный пароль администратора.</p><input id="agP" type="password" autocomplete="current-password" maxlength="256" placeholder="Пароль администратора" onkeydown="if(event.key=='Enter')adPasswordLogin()"><button class="big" id="agS" onclick="adPasswordLogin()">Войти</button><p class="ae" id="agE" role="alert"></p><button class="ax" onclick="adGateClose()">Закрыть</button></div>`;
+  g.innerHTML=`<div class="agb"><h3>Вход в админ-панель</h3><p class="mut">Введи локальный пароль администратора.</p><input id="agP" type="password" autocomplete="current-password" maxlength="256" placeholder="Пароль администратора" onkeydown="if(event.key=='Enter')adPasswordLogin()"><button class="big" id="agS" onclick="adPasswordLogin()">Войти</button><p class="ae" id="agE" role="alert"></p><button class="ax" onclick="adGateClose()">Закрыть</button></div>`;
   g.classList.add("on");setTimeout(()=>{const p=$("#agP");if(p)p.focus()},50);
 }
 function adGateClose(){const g=$("#adg");if(g)g.classList.remove("on")}
 async function adPasswordLogin(){
   const p=$("#agP"),b=$("#agS");if(!p||!p.value)return adMsg("Введи пароль администратора");
   b.disabled=true;b.textContent="Проверяем…";adMsg("");
-  const r=await admApi("/api/admin/login",{password:p.value});
-  if(!r.ok||!r.token){adMsg(ADE[r.error]||"Ошибка авторизации");b.disabled=false;b.textContent="Войти";p.focus();return}
-  try{localStorage.setItem("rubup_admin_token",r.token);localStorage.setItem("rubup_admin_exp",String(Date.now()+(r.ttl||432e5)))}catch(e){}
-  p.value="";admVerified=true;adGateClose();adLog("Вход в админ-панель");save();toast("Админ-доступ открыт");go("admin");
+  try{
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p.value));
+    const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+    if(hash!==ADMIN_LOCAL_HASH){adMsg("Неверный пароль");p.value="";p.focus();b.disabled=false;b.textContent="Войти";return}
+    localStorage.setItem("rubup_admin_local","unlocked");
+    localStorage.setItem("rubup_admin_exp",String(Date.now()+12*60*60*1000));
+    p.value="";admVerified=true;adGateClose();adLog("Вход в локальную админ-панель");save();toast("Админ-доступ открыт");go("admin");
+  }catch(e){adMsg("Браузер не поддерживает проверку пароля");b.disabled=false;b.textContent="Войти"}
 }
 let adT="ov";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1738,7 +1740,7 @@ function adImport(){
   S.used=S.used||[];S.tok=S.tok||{};S.dep=S.dep||[];S.ui=Object.assign({},UID,S.ui||{});
   applyUI();adDone("Копия загружена");
 }
-async function adOut(){const t=admToken();try{if(t&&GSRV)await fetch(GSRV+"/api/admin/logout",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:t})})}catch(e){}admClear();save();toast("Вы вышли из админки");go("cases")}
+function adOut(){admClear();save();toast("Вы вышли из админки");go("cases")}
 function adWipe(){const ui=S.ui;for(const k of Object.keys(S))delete S[k];Object.assign(S,{bal:0,inv:[],used:[],daily:0,stars:0,tok:{},dep:[],tg:"",rv:4,ui,adm:1});ug.sel=[];ug.c=0;ug.t=null;adDone("Все данные стёрты")}
 
 function adLg(){
