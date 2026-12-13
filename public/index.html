@@ -1596,7 +1596,6 @@ async function adVerifyMail(){
   admVerified=true;adGateClose();adLog("Вход в админ-панель");save();toast("Админ-доступ открыт");go("admin");
 }
 let adT="ov";
-let adT="ov";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const adN=id=>{const e=$("#"+id);return Math.max(0,Math.floor(+(e&&e.value))||0)};
 const adLog=t=>{(S.log=S.log||[]).unshift([Date.now(),t]);S.log=S.log.slice(0,60)};
