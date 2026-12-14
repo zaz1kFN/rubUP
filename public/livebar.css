@@ -1,0 +1,26 @@
+/* RubUP public online + live wins */
+#rubup-livebar{width:min(calc(100% - 24px),980px);margin:10px auto 14px;display:grid;gap:9px;position:relative;z-index:2}
+.rup-online{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:7px 13px;border:1px solid rgba(62,220,145,.24);border-radius:999px;background:linear-gradient(180deg,#173b36,#132d2c);color:#eafff5;font:700 13px/1.2 Manrope,system-ui,sans-serif;box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #0002}
+.rup-online .rup-dot{width:9px;height:9px;border-radius:50%;background:#27df83;box-shadow:0 0 0 4px #27df831c,0 0 12px #27df83;animation:rup-pulse 1.8s ease-in-out infinite}
+.rup-online b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.rup-online small{color:#b7d9cc;font-size:12px;font-weight:600}
+.rup-wins{min-width:0;padding:8px 0 10px;border:1px solid #ffffff14;border-radius:18px;background:linear-gradient(180deg,#25274d,#1b1d3d);box-shadow:inset 0 1px 0 #ffffff12,0 10px 24px -16px #000;overflow:hidden}
+.rup-wins-head{display:flex;align-items:center;gap:8px;padding:0 12px 8px;color:#e8eaff;font:800 11px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.rup-live-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;background:#ffffff12;color:#fff}
+.rup-live-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#27df83;box-shadow:0 0 8px #27df83}
+.rup-win-viewport{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.rup-win-track{display:flex;gap:9px;width:max-content;padding:0 10px;animation:rup-marquee 42s linear infinite}
+.rup-wins:hover .rup-win-track{animation-play-state:paused}
+.rup-win-card{flex:none;min-width:190px;max-width:220px;min-height:58px;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #ffffff22;border-bottom:3px solid var(--rup-rarity,#8c5cff);border-radius:15px;background:linear-gradient(145deg,#38345f,#27264b);color:#fff;box-shadow:inset 0 1px 0 #ffffff16}
+.rup-win-gift{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:11px;background:#17192f;font-size:26px}
+.rup-win-userpic{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#48d8bd,#4d70d9);color:#fff;font:900 11px Manrope,system-ui,sans-serif}
+.rup-win-meta{min-width:0;flex:1;display:grid;gap:3px}
+.rup-win-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f1efff;font:800 12px Manrope,system-ui,sans-serif}
+.rup-win-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c4c4e2;font:600 10px Manrope,system-ui,sans-serif}
+.rup-win-price{flex:none;color:#43e5a0;font:900 14px Manrope,system-ui,sans-serif;white-space:nowrap}
+.rup-win-price small{color:#f6d44d;font-size:12px}
+.rup-win-empty{padding:8px 12px;color:#b8bbdc;font:600 12px Manrope,system-ui,sans-serif}
+@keyframes rup-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes rup-pulse{50%{opacity:.55;transform:scale(.86)}}
+@media(max-width:600px){#rubup-livebar{width:calc(100% - 20px);margin:8px auto 11px;gap:7px}.rup-win-card{min-width:164px;max-width:180px}.rup-wins{border-radius:15px}.rup-win-track{gap:7px;animation-duration:32s}}
+@media(prefers-reduced-motion:reduce){.rup-online .rup-dot,.rup-win-track{animation:none!important}}
