@@ -23,6 +23,17 @@
     try{name=G[w.g][1]}catch(e){}
     return '<div class="rup-win-card" style="--rup-rarity:'+rarity(price)+'"><div class="rup-win-gift">'+gift(w)+'</div><div class="rup-win-userpic">'+esc(letter)+'</div><div class="rup-win-meta"><span class="rup-win-name">'+esc(name)+'</span><span class="rup-win-nick">'+esc(nick)+'</span></div><div class="rup-win-price">'+money(price)+' <small>★</small></div></div>';
   }
+  var visitorId="";
+  try{
+    visitorId=localStorage.getItem("rubup_presence_id")||"";
+    if(!/^[a-zA-Z0-9_-]{16,64}$/.test(visitorId)){
+      visitorId="rp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,14);
+      localStorage.setItem("rubup_presence_id",visitorId);
+    }
+  }catch(e){visitorId="rp_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,14)}
+  function ping(){
+    fetch(base+"/api/presence",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id:visitorId}),keepalive:true}).catch(function(){});
+  }
   var last="";
   function update(){
     fetch(base+"/api/public-live",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(d){
@@ -43,6 +54,8 @@
       if(track&&track.textContent.indexOf("Подключаем")>=0)track.innerHTML='<div class="rup-win-empty">Сервер статистики временно недоступен.</div>';
     });
   }
+  ping();
   update();
+  setInterval(ping,15000);
   setInterval(update,6000);
 })();
