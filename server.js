@@ -79,6 +79,7 @@ function auth(token) {
 const rooms = [];
 for (let i = 1; i <= ROOMS; i++) rooms.push({ id: i, name: 'Сервер ' + i, players: new Map(), feed: [] });
 const conns = new Map(); // user key -> {res, room}
+const publicWins = []; // последние подтверждённые выигрыши для публичной ленты
 const roomList = () => rooms.map(r => ({ id: r.id, name: r.name, online: r.players.size, max: ROOM_MAX }));
 function send(res, ev, data) { try { res.write('event: ' + ev + '\ndata: ' + JSON.stringify(data) + '\n\n'); } catch (e) {} }
 function broadcast(room, ev, data, exceptKey) {
@@ -204,6 +205,7 @@ async function drop(req, res) {
   if (!hit('drop:' + a.key, 30, 10000)) return fail(res, 429, 'slow_down');
   const s = String(b.src || '').replace(/[\u0000-\u001f<>]/g, '').slice(0, 24);
   const ev = { g, v, s, pid: a.user.pid, nick: a.user.nick, t: Date.now() };
+  publicWins.push(ev); if (publicWins.length > 40) publicWins.shift();
   c.room.feed.push(ev); if (c.room.feed.length > 60) c.room.feed.shift();
   broadcast(c.room, 'drop', ev);
   json(res, 200, { ok: true });
@@ -300,6 +302,7 @@ const server = http.createServer(async (req, res) => {
       if (b.action === 'on_unpublish') streamLive = false;
       return json(res, 200, { code: 0 });
     }
+    if (p === '/api/public-live' && req.method === 'GET') return json(res, 200, { online: conns.size, wins: publicWins.slice(-24).reverse() });
     if (p === '/api/servers' && req.method === 'GET') return json(res, 200, { needCode: INVITES.length > 0, rooms: roomList(), stream: { live: streamLive } });
     if (p === '/api/register' && req.method === 'POST') return register(req, res, false);
     if (p === '/api/login' && req.method === 'POST') return register(req, res, true);
