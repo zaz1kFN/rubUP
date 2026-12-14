@@ -1919,8 +1919,15 @@ function liveRetry(){LV.st="err";liveUI();LV.retry=Math.min(LV.retry+1,5);LV.tm=
 function liveJoin(id){if(busy)return;LS.room=id;lsSave();liveConnect(id)}
 // отправка выигрышей: вызывается из flushPend(), когда анимация закончилась и подарок уже в инвентаре
 function liveFlush(){
-  const q=LQ.splice(0);if(!q.length||LV.st!="on")return;
-  q.forEach((x,k)=>setTimeout(()=>{fetch(lvBase()+"/api/drop",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:LS.token,gift:x.g,v:x.v,src:x.s}),keepalive:true}).catch(()=>{})},k*150));
+  const q=LQ.splice(0);if(!q.length)return;
+  q.forEach((x,k)=>setTimeout(()=>{
+    const gift=G[x.g];if(!gift)return;
+    const username=(typeof LS!=="undefined"&&LS&&LS.nick)||((typeof GNICK!=="undefined"&&GNICK)||"Игрок");
+    fetch("https://jvynufsieglvacbuluvz.supabase.co/functions/v1/rubup-live-win",{
+      method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_Ip5CB2SeJOyEcwMIamGzEw_K7TKoLSc"},
+      body:JSON.stringify({username:username,gift_name:gift[1],amount:Math.round(Number(gift[2]))}),keepalive:true
+    }).catch(()=>{});
+  },k*180));
 }
 function liveInit(){
   if(!LIVE){LV.st="noserver";return}
