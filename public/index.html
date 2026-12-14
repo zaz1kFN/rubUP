@@ -1584,7 +1584,7 @@ function applyUI(){
 function setUI(k,v){S.ui[k]=v;save();applyUI();render()}
 const opt=(k,list)=>`<div class="seg">${list.map(([v,l])=>`<button class="${S.ui[k]===v?"on":""}" onclick='setUI("${k}",${JSON.stringify(v)})'>${l}</button>`).join("")}</div>`;
 function infoV(){
-  const R=[["@RUBUPs","Создатель / основатель"],["@RUBUPsHELPER","Хелпер"],["@catblessed","Разработчик / кодер"],["@legend","Спонсор"]];
+  const R=[["@RUBUPs","Создатель / основатель"],["@RUBUPsHELPER","Хелпер"],["@alpha","Разработчик / кодер"],["@legend","Спонсор"]];
   // Resistance Doge: фото из Telegram положи сюда (data:image/... или ссылка) и, если нужно, укажи @username и роль
   const RD={name:"Resistance Doge",tg:"",role:"",photo:""};
   return `<button class="back" onclick="go('cases')">← Назад</button><h2>Инфо о RubUP</h2>
