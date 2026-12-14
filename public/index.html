@@ -1972,7 +1972,7 @@ applyUI();render();
   }
   function loadWins(){
     fetch(URL+"/rest/v1/rubup_live_wins?select=id,username,gift_name,amount,created_at&order=created_at.desc&limit=12",{
-      headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Accept":"application/json"},
+      headers:{"apikey":KEY,"Accept":"application/json"},
       cache:"no-store"
     }).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
       .then(renderWins).catch(function(){winsEl.innerHTML='<div class="rul-empty">Не удалось загрузить LIVE-ленту. Проверь доступ SELECT в Supabase.</div>'});
