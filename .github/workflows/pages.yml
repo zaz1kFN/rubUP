@@ -27,7 +27,7 @@ jobs:
           s = p.read_text(encoding="utf-8")
           tag = '<link rel="stylesheet" href="./livebar.css"><script src="./livebar.js" defer></script>'
           if tag not in s:
-              s = s.replace("</body>", tag + "\\n</body>")
+              s = s.replace("</body>", tag + "\n</body>")
               p.write_text(s, encoding="utf-8")
           PY
       - uses: actions/configure-pages@v5
