@@ -581,6 +581,8 @@ nav button.on{color:#fff}
 #rubup-livebar .rul-feed-title{display:flex;align-items:center;gap:8px;margin:13px 0 6px;font:700 12px var(--wf);text-transform:uppercase;letter-spacing:.04em}
 #rubup-livebar .rul-live{margin-left:auto;color:var(--bad);font:800 10px var(--hf)}
 #rubup-livebar .rul-win{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:12px;min-width:0}
+#rubup-livebar .rul-thumb{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:10px;overflow:hidden;background:var(--bg2,rgba(127,127,127,.12));font-size:25px}
+#rubup-livebar .rul-thumb img{width:100%;height:100%;object-fit:contain;display:block}
 #rubup-livebar .rul-win:first-of-type{border-top:0}
 #rubup-livebar .rul-gift{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rubup-livebar .rul-gift b{display:block;color:var(--tx);font-size:12px}
@@ -1992,7 +1994,11 @@ applyUI();render();
       });
     }
     var html=rows.map(function(x){
-      return '<div class="rul-win" data-win-id="'+esc(x.id)+'"><div class="rul-gift"><b>'+esc(x.gift_name||"NFT-подарок")+'</b><small>'+esc(x.username||"Игрок")+' · '+esc(time(x.created_at))+'</small></div><div class="rul-amount">'+esc(Number(x.amount||0).toLocaleString("ru-RU"))+' ⭐</div></div>';
+      var giftName=x.gift_name||"NFT-подарок";
+      var giftDef=G.find(function(g){return g[1]===giftName});
+      var giftImg=IMG[giftName];
+      var thumb=giftImg?'<img src="'+esc(giftImg)+'" alt="'+esc(giftName)+'">':esc(giftDef?giftDef[0]:"🎁");
+      return '<div class="rul-win" data-win-id="'+esc(x.id)+'"><div class="rul-thumb">'+thumb+'</div><div class="rul-gift"><b>'+esc(giftName)+'</b><small>'+esc(x.username||"Игрок")+' · '+esc(time(x.created_at))+'</small></div><div class="rul-amount">'+esc(Number(x.amount||0).toLocaleString("ru-RU"))+' ⭐</div></div>';
     }).join("");
     if(removed.length){
       setTimeout(function(){if(token===renderToken)winsEl.innerHTML=html},500);
