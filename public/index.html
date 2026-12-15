@@ -272,6 +272,8 @@ main>.cc .tag+*::after{content:none}
 .cgrid .cc[data-case="fire"]{background:radial-gradient(130% 90% at 50% 0%,#743216 0%,#2b1712 60%,var(--card) 100%);border-color:#9c4a22}
 .cgrid .cc[data-case="fire"] .ce{background:radial-gradient(circle,#ffb04a,#702b13 72%);border-color:#ff9b4a;box-shadow:inset 0 0 24px #ff7b3855}
 .cgrid .cc[data-case] .ce{font-size:48px;text-shadow:0 5px 16px #0009}
+.cgrid .cc[data-case] .ce{width:64px;height:64px;flex-basis:64px;padding:3px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--a) 36%,#fff),color-mix(in srgb,var(--a) 32%,#101018) 72%);border:1px solid color-mix(in srgb,var(--a) 75%,#fff);box-shadow:inset 0 0 20px color-mix(in srgb,var(--a) 55%,transparent),0 0 18px color-mix(in srgb,var(--a) 25%,transparent)}
+.cgrid .cc[data-case] .ce svg.ic3{width:58px;height:58px;max-width:none;filter:drop-shadow(0 5px 8px #0009)}
 .cgrid .cc[data-case] b{color:#fff}.cgrid .cc[data-case] .mut{color:#e2dce8}
 .cgrid .cc[data-case] .tag{background:var(--a);color:#101014}
 /* шапка кейса */
@@ -1232,11 +1234,11 @@ C.push(...NYC);
 C.splice(2,0,{id:"vip100k",n:"Кейс 100К",fix:100000,e:IC3.vip,only:[17,23,24,25,26,22,30,33,35,38,44,45,47,48,49,51,52,53],min:0,max:1e9,k:-1,col:"#ffd60a",nw:1});
 /* Тематические кейсы с отдельными пулами дропа */
 C.push(
-{id:"allin",n:"ALL IN",fix:150,e:"🎯",only:[0,1,8,13,14,32,25],min:0,max:10000,k:2.8,col:"#ff426d",skin:"allin",nw:1,desc:"Один шанс на большой куш"},
-{id:"cyber",n:"CYBER DROP",fix:250,e:"⚡",only:[18,19,20,21,31,35,36,37,39,40,41,42,43,45,46,47,50],min:0,max:2500,k:1.15,col:"#42d9ff",skin:"cyber",desc:"Технологичный дроп"},
-{id:"sweet",n:"SWEET TOOTH",fix:200,e:"🍬",only:[2,4,5,6,8,9,10,11,16,18,32],min:0,max:1000,k:1.1,col:"#ff79c6",skin:"sweet",desc:"Сладкие и редкие подарки"},
-{id:"royal",n:"ROYAL JACKPOT",fix:750,e:"👑",only:[16,17,22,23,24,25,26,30,33,35,38,44,45,47,48,49,51,52,53],min:0,max:15000,k:2.1,col:"#c49aff",skin:"royal",desc:"Охота за королевским призом"},
-{id:"fire",n:"FIRESTORM",fix:500,e:"🔥",only:[9,10,11,16,17,22,23,24,30,33,35,38,39,44,45,47,48,49,51,52,53],min:0,max:15000,k:1.6,col:"#ff8b38",skin:"fire",desc:"Жаркий набор подарков"}
+{id:"allin",n:"ALL IN",fix:2500,e:CAS("allin",["#7b203b","#210d1c","#ffe2a8","#c42e62","#ff527f","#fff0bb","Heart Locket"]),only:[0,1,8,13,14,32,25],min:0,max:10000,k:2.8,col:"#ff426d",skin:"allin",nw:1,desc:"Heart Locket — джекпот до 10 000 ⭐"},
+{id:"cyber",n:"CYBER DROP",fix:4000,e:CAS("cyber",["#14516a","#081b2a","#b8f5ff","#1687a9","#35dfff","#d7fbff","Ionic Dryer"]),only:[18,19,20,21,31,35,36,37,39,40,41,42,43,45,46,47,50],min:0,max:2500,k:1.15,col:"#42d9ff",skin:"cyber",desc:"Ionic Dryer и технологичные подарки"},
+{id:"sweet",n:"SWEET TOOTH",fix:3000,e:CAS("sweet",["#87385f","#32152f","#ffe1f4","#db559f","#ff8acb","#fff0fa","Lol Pop"]),only:[2,4,5,6,8,9,10,11,16,18,32],min:0,max:1000,k:1.1,col:"#ff79c6",skin:"sweet",desc:"Lol Pop и сладкая коллекция"},
+{id:"royal",n:"ROYAL JACKPOT",fix:15000,e:CAS("royal",["#51327b","#1b1031","#f5e5ff","#9a70d4","#c49aff","#fff0c2","Top Hat"]),only:[16,17,22,23,24,25,26,30,33,35,38,44,45,47,48,49,51,52,53],min:0,max:15000,k:2.1,col:"#c49aff",skin:"royal",desc:"Top Hat, Heart Locket и редкие подарки"},
+{id:"fire",n:"FIRESTORM",fix:10000,e:CAS("fire",["#873b1d","#2a100b","#ffe3a0","#c44a20","#ff8b38","#ffe0a6","Mad Pumpkin"]),only:[9,10,11,16,17,22,23,24,30,33,35,38,39,44,45,47,48,49,51,52,53],min:0,max:15000,k:1.6,col:"#ff8b38",skin:"fire",desc:"Mad Pumpkin и огненная коллекция"}
 );
 const rar=p=>p>=8000?"#ff8a00":p>=1500?"#ffb000":p>=400?"#ffd60a":p>=100?"#d6d6ce":"#8e8e88";
 let S={bal:0,inv:[],used:[],daily:0,stars:0,tok:{},dep:[],tg:""};
