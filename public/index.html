@@ -1489,7 +1489,7 @@ function invV(){
   const cnt={};S.inv.forEach(i=>cnt[i]=(cnt[i]||0)+1);
   const ids=Object.keys(cnt).map(Number).sort((a,b)=>G[b][2]-G[a][2]);
   const tot=S.inv.reduce((s,i)=>s+G[i][2],0);
-  if(!ids.length)return '<h2>Инвентарь</h2><div class="empty"><div class="ei">🎁</div><b>Инвентарь пуст</b><span>Открой кейс, и подарок появится здесь</span><button class="big" onclick="go(\\'cases\\')">К кейсам</button></div><div id="withdrawalHistory"></div>';
+  if(!ids.length)return '<h2>Инвентарь</h2><div class="empty"><div class="ei">🎁</div><b>Инвентарь пуст</b><span>Открой кейс, и подарок появится здесь</span><button class="big" onclick="go(\'cases\')">К кейсам</button></div><div id="withdrawalHistory"></div>';
   return '<h2>Инвентарь</h2><div class="resb"><span>Подарков: <b>'+S.inv.length+'</b><br><span class="mut">Стоимость '+fmt(tot)+' ⭐</span></span><button onclick="sellAll()">Продать всё</button></div>'+
   '<p class="mut">Вывод отправляет заявку администратору. Подарок резервируется до решения.</p><div class="grid">'+ids.map(i=>'<div class="g" style="--r:'+rar(G[i][2])+'">'+(cnt[i]>1?'<em>×'+cnt[i]+'</em>':'')+'<b>'+ic(i)+'</b>'+G[i][1]+(isN(i)&&vsum(i)?'<small class="mut" style="display:block;font-size:10px">'+vsum(i)+'</small>':'')+'<i>'+fmt(G[i][2])+' ⭐</i><button class="sell" onclick="sellOne('+i+')">Продать</button><button class="ad-b" onclick="requestGiftWithdrawal('+i+')">Вывести подарок</button></div>').join('')+'</div><div id="withdrawalHistory"></div>';
 }
@@ -1869,7 +1869,7 @@ async function loadAdminPromos(){
   const el=$("#sharedPromoList");if(!el)return;
   try{
     const d=await rubupAdminCall("list_promos"),items=d.items||[];
-    el.innerHTML=items.length?items.map(x=>'<div class="ad-i"><div><b>'+esc(x.code)+'</b><span class="mut">'+(x.reward_type==="c"?fmt(Number(x.reward_value))+" ⭐":"Кейс: "+esc((C.find(c=>c.id===x.reward_value)||{}).n||x.reward_value))+' · использован '+x.used_count+' раз</span></div><em class="'+(x.active?"f":"u")+'">'+(x.active?"активен":"выключен")+'</em><button class="ad-b gh s" onclick="adPromoReset(\\''+esc(x.code)+'\\')">Сбросить</button><button class="ad-b dg s" onclick="adPromoDel(\\''+esc(x.code)+'\\')">Удалить</button></div>').join(""):'<p class="mut">Общих промокодов пока нет.</p>';
+    el.innerHTML=items.length?items.map(x=>'<div class="ad-i"><div><b>'+esc(x.code)+'</b><span class="mut">'+(x.reward_type==="c"?fmt(Number(x.reward_value))+" ⭐":"Кейс: "+esc((C.find(c=>c.id===x.reward_value)||{}).n||x.reward_value))+' · использован '+x.used_count+' раз</span></div><em class="'+(x.active?"f":"u")+'">'+(x.active?"активен":"выключен")+'</em><button class="ad-b gh s" onclick="adPromoReset(\''+esc(x.code)+'\')">Сбросить</button><button class="ad-b dg s" onclick="adPromoDel(\''+esc(x.code)+'\')">Удалить</button></div>').join(""):'<p class="mut">Общих промокодов пока нет.</p>';
   }catch(e){el.innerHTML='<p class="mut">'+esc(e.message)+'</p>'}
 }
 async function adPromoAdd(){
@@ -1891,7 +1891,7 @@ async function loadAdminWithdrawals(){
   const el=$("#adminWithdrawalList");if(!el)return;
   try{
     const d=await rubupAdminCall("list_withdrawals"),items=d.items||[];
-    el.innerHTML=items.length?items.map(x=>'<div class="ad-c"><b>'+esc(x.gift_name)+'</b><div class="mut">Игрок: '+esc(x.username)+' · '+fmt(x.gift_value)+' ⭐</div><div class="mut">'+new Date(x.created_at).toLocaleString("ru-RU")+' · '+({new:"Новая",approved:"Одобрена",rejected:"Отклонена",paid:"Выполнена"}[x.status]||x.status)+'</div>'+(x.admin_note?'<p class="mut">'+esc(x.admin_note)+'</p>':'')+(x.status==="new"?'<div class="ad-r"><button class="ad-b" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'approved\\')">Одобрить</button><button class="ad-b dg" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'rejected\\')">Отклонить и вернуть подарок</button></div>':'')+(x.status==="approved"?'<button class="ad-b" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'paid\\')">Отметить выполненной</button>':'')+'</div>').join(""):'<p class="mut">Заявок пока нет.</p>';
+    el.innerHTML=items.length?items.map(x=>'<div class="ad-c"><b>'+esc(x.gift_name)+'</b><div class="mut">Игрок: '+esc(x.username)+' · '+fmt(x.gift_value)+' ⭐</div><div class="mut">'+new Date(x.created_at).toLocaleString("ru-RU")+' · '+({new:"Новая",approved:"Одобрена",rejected:"Отклонена",paid:"Выполнена"}[x.status]||x.status)+'</div>'+(x.admin_note?'<p class="mut">'+esc(x.admin_note)+'</p>':'')+(x.status==="new"?'<div class="ad-r"><button class="ad-b" onclick="adUpdateWithdrawal(\''+x.id+'\',\'approved\')">Одобрить</button><button class="ad-b dg" onclick="adUpdateWithdrawal(\''+x.id+'\',\'rejected\')">Отклонить и вернуть подарок</button></div>':'')+(x.status==="approved"?'<button class="ad-b" onclick="adUpdateWithdrawal(\''+x.id+'\',\'paid\')">Отметить выполненной</button>':'')+'</div>').join(""):'<p class="mut">Заявок пока нет.</p>';
   }catch(e){el.innerHTML='<p class="mut">'+esc(e.message)+'</p>'}
 }
 async function adUpdateWithdrawal(id,status){
