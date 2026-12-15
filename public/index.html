@@ -609,7 +609,7 @@ var GNICK=(AUTHSES&&AUTHSES.user&&AUTHSES.user.username)||(GSES&&(GSES.nick||GSE
 var GAVA=(AUTHSES&&AUTHSES.user&&AUTHSES.user.avatar)||(GSES&&GSES.ava)||"";
 var GSKIP=false;try{GSKIP=localStorage.getItem(SKIPK)=="1"}catch(e){}
 var SK=GCODE?"rubup_u_"+GCODE:"rubup";
-var GHASLOCAL=!!(AUTHSES&&localStorage.getItem(SK)),GSyncReady=!AUTHSES,gSyncTimer=0;
+var GSyncReady=!AUTHSES,gSyncTimer=0;
 var gMode="register";
 async function gRefreshAuth(){
   if(!AUTHSES||!AUTHSES.refresh_token)return;
@@ -625,12 +625,13 @@ async function gInitCloud(){
   try{
     await gRefreshAuth();
     if(!AUTHSES||!AUTHSES.access_token)return;
-    var url=RUBUP_URL+"/rest/v1/rubup_user_state?select=state&user_id=eq."+encodeURIComponent(GCODE);
+    var url=RUBUP_URL+"/rest/v1/rubup_user_state?select=state,updated_at&user_id=eq."+encodeURIComponent(GCODE);
     var r=await fetch(url,{headers:{"apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token}});
     if(!r.ok)throw new Error("Не удалось загрузить сохранение");
-    var rows=await r.json();
-    if(rows.length&&!GHASLOCAL){
+    var rows=await r.json(),marker="rubup_cloud_version_"+GCODE;
+    if(rows.length&&localStorage.getItem(marker)!==rows[0].updated_at){
       localStorage.setItem(SK,JSON.stringify(rows[0].state));
+      localStorage.setItem(marker,rows[0].updated_at);
       location.reload();
       return;
     }
