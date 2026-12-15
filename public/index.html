@@ -714,7 +714,7 @@ function gPush(now){
     var raw;try{raw=localStorage.getItem(SK)}catch(e){return}if(!raw)return;
     try{
       var response=await fetch(RUBUP_URL+"/rest/v1/rubup_user_state?on_conflict=user_id",{method:"POST",headers:{"apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify({user_id:GCODE,state:JSON.parse(raw),updated_at:new Date().toISOString()})});
-      if(response.status===401){await gRefreshAuth();if(AUTHSES&&AUTHSES.access_token)gPush(true);return}
+      if(response.status===401){if(AUTHSES)AUTHSES.expires_at=0;await gRefreshAuth();if(AUTHSES&&AUTHSES.access_token)gPush(true);return}
       if(!response.ok)throw new Error("HTTP "+response.status);
       var saved=await response.json();if(saved&&saved[0]&&saved[0].updated_at)localStorage.setItem("rubup_cloud_version_"+GCODE,saved[0].updated_at);
     }catch(e){console.warn("RubUP cloud save:",e.message)}
