@@ -653,7 +653,7 @@ function gPick(k){
   gPrev();
 }
 async function gSubmit(){
-  var username=document.getElementById("gc").value.trim();
+  var username=document.getElementById("gc").value.trim().replace(/^@/,"");
   var password=document.getElementById("gpass").value;
   var repeat=document.getElementById("gpass2").value;
   if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{1,14}[a-zA-Z0-9]$/.test(username)||username.includes(".."))return gErr("Логин: 3–16 символов, латиница, цифры, точка, _ и -. Начни и закончи буквой или цифрой");
@@ -1118,7 +1118,7 @@ html[data-view="mobile"][data-plat="android"] .big,html[data-view="mobile"][data
 <div id="gate"><div class="gb"><div class="logo">Rub<span style="color:var(--gold)">UP</span></div><p class="gs">Создай аккаунт RubUP</p>
 <div class="seg" style="margin:0 0 12px"><button type="button" id="gmode-reg" class="on" onclick="gSetMode('register')">Регистрация</button><button type="button" id="gmode-login" onclick="gSetMode('login')">Вход</button></div>
 <div class="gpv" id="gpv"></div>
-<input id="gc" placeholder="Логин (3–16 символов)" maxlength="16" autocomplete="username" spellcheck="false" aria-label="Логин">
+<input id="gc" placeholder="@userAstra" maxlength="17" autocomplete="username" spellcheck="false" aria-label="Логин">
 <input id="gpass" type="password" placeholder="Пароль (от 8 символов)" minlength="8" maxlength="72" autocomplete="new-password" style="width:100%;min-height:44px;margin:8px 0;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--rad-1)">
 <div id="gpass2wrap"><input id="gpass2" type="password" placeholder="Повтори пароль" maxlength="72" autocomplete="new-password" style="width:100%;min-height:44px;margin:0 0 8px;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--rad-1)"></div>
 <div id="gavwrap"><p class="mut" style="text-align:left;margin:8px 0">Выбери аватарку</p><div class="gav" id="gav" role="radiogroup" aria-label="Аватарка"></div></div>
