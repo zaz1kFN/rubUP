@@ -260,6 +260,26 @@ main>.cc .tag+*::after{content:none}
 .cgrid .cc b{font-size:12px}
 .cgrid .tag{margin:0;width:100%;text-align:center;min-height:36px;display:grid;place-items:center}
 .cgrid .cc::after{content:none}
+/* Premium case cards: gift artwork first, typography and color tuned per collection */
+.cgrid .cc[data-case]{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--a) 40%,#ffffff18);background:linear-gradient(155deg,color-mix(in srgb,var(--a) 24%,#20202b),#10121b 72%);box-shadow:0 12px 30px #0006,inset 0 1px #ffffff18;transition:transform .2s,box-shadow .2s,border-color .2s}
+.cgrid .cc[data-case]::before{display:none}
+.cgrid .cc[data-case]:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--a) 80%,white);box-shadow:0 18px 38px color-mix(in srgb,var(--a) 24%,#000),inset 0 1px #ffffff24}
+.cgrid .cc[data-case] .ce{height:142px;width:100%;flex:none;display:grid;place-items:center;border-radius:15px;border:1px solid color-mix(in srgb,var(--a) 50%,transparent);background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--a) 48%,transparent),transparent 66%),linear-gradient(145deg,color-mix(in srgb,var(--a) 36%,#252333),#10121b 76%);box-shadow:inset 0 0 30px color-mix(in srgb,var(--a) 18%,transparent),0 8px 18px #0004}
+.cgrid .cc[data-case] .ce svg.ic3{width:116px;height:116px;max-width:none;filter:drop-shadow(0 10px 12px #0009)}
+.cgrid .cc[data-case] b{font:900 14px/1.2 var(--hf);letter-spacing:.04em;color:#fff}
+.cgrid .cc[data-case] .mut{font-size:11px;line-height:1.4;color:#b9bdcb;margin-top:6px;min-height:30px}
+.cgrid .cc[data-case] .tag{width:100%;min-height:42px;border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--a) 82%,white),var(--a));color:#11121a;font:900 12px var(--hf);letter-spacing:.07em;box-shadow:0 7px 16px color-mix(in srgb,var(--a) 26%,transparent),inset 0 1px #ffffff70}
+.cgrid .cc[data-case=allin] .ce{background:radial-gradient(circle at 50% 60%,#9f3157,#210d1c 75%)}
+.cgrid .cc[data-case=cyber] .ce{background:radial-gradient(circle at 50% 60%,#167b9b,#081b2a 75%)}
+.cgrid .cc[data-case=sweet] .ce{background:radial-gradient(circle at 50% 60%,#b34c89,#32152f 75%)}
+.cgrid .cc[data-case=royal] .ce{background:radial-gradient(circle at 50% 60%,#7552ad,#1b1031 75%)}
+.cgrid .cc[data-case=fire] .ce{background:radial-gradient(circle at 50% 60%,#b94d20,#2a100b 75%)}
+.chead{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--a) 40%,#ffffff18);border-radius:22px;background:radial-gradient(ellipse at 10% 50%,color-mix(in srgb,var(--a) 35%,transparent),transparent 60%),linear-gradient(125deg,#22222e,#10121b 78%);box-shadow:0 16px 38px #0005;padding:22px}
+.chead .ci{width:118px;height:118px;flex-basis:118px;border-radius:20px;background:radial-gradient(circle,color-mix(in srgb,var(--a) 45%,#171923),#11131d 75%);border:1px solid color-mix(in srgb,var(--a) 65%,white);box-shadow:inset 0 0 28px color-mix(in srgb,var(--a) 35%,transparent),0 10px 26px #0007}
+.chead .ci svg.ic3{width:108px;height:108px;max-width:none}
+.chead h2{font:900 clamp(22px,4vw,32px)/1.1 var(--hf);letter-spacing:.03em;color:#fff}
+.chead .mut{color:#c3c4d2}
+@media(max-width:420px){.cgrid .cc[data-case] .ce{height:118px}.cgrid .cc[data-case] .ce svg.ic3{width:98px;height:98px}.chead{padding:14px;gap:12px}.chead .ci{width:88px;height:88px;flex-basis:88px}.chead .ci svg.ic3{width:82px;height:82px}}
 /* Тематические обложки кейсов */
 .cgrid .cc[data-case="allin"]{background:radial-gradient(130% 90% at 50% 0%,#79243e 0%,#21101c 58%,var(--card) 100%);border-color:#713047}
 .cgrid .cc[data-case="allin"] .ce{background:radial-gradient(circle at 50% 45%,#ff5478 0,#6d1737 48%,#1b101c 100%);border-color:#ff7897;box-shadow:inset 0 0 24px #ff426d55,0 0 18px #ff426d22}
