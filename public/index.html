@@ -709,7 +709,8 @@ function gLogout(){
 function gGuest(){try{localStorage.removeItem(SKIPK)}catch(e){}setTimeout(function(){location.reload()},100)}
 document.addEventListener("DOMContentLoaded",function(){
   gHeader();
-  if(AUTHSES){gRefreshAuth();return;}\n  if(GSKIP)return;
+  if(AUTHSES){gRefreshAuth();return;}
+  if(GSKIP)return;
   var g=document.getElementById("gate");g.classList.add("on");
   var md=document.getElementById("md");if(md)md.classList.remove("s");
   gSel=GAV[Math.floor(Math.random()*GAV.length)];
@@ -718,7 +719,8 @@ document.addEventListener("DOMContentLoaded",function(){
   }).join("");
   var c=document.getElementById("gc");
   c.addEventListener("input",function(){gErr("");gPrev()});
-  c.addEventListener("keydown",function(e){if(e.key=="Enter")gSubmit()});\n  document.getElementById("gpass").addEventListener("keydown",function(e){if(e.key==="Enter")gSubmit()});
+  c.addEventListener("keydown",function(e){if(e.key=="Enter")gSubmit()});
+  document.getElementById("gpass").addEventListener("keydown",function(e){if(e.key==="Enter")gSubmit()});
   gPick(gSel);
 });
 </script>
