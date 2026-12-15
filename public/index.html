@@ -1417,24 +1417,21 @@ function promoV(){
 const RUBUP_SB_URL="https://jvynufsieglvacbuluvz.supabase.co";
 const RUBUP_SB_KEY="sb_publishable_Ip5CB2SeJOyEcwMIamGzEw_K7TKoLSc";
 async function redeemSharedPromo(code){
+  if(!AUTHSES||!AUTHSES.access_token)throw new Error("Войди в аккаунт для активации общего промокода");
+  await gRefreshAuth();
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),15000);
   try{
-    const response=await fetch(RUBUP_SB_URL+"/rest/v1/rpc/redeem_rubup_promo",{
+    const response=await fetch(RUBUP_URL+"/functions/v1/rubup-promos",{
       method:"POST",
-      headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+(AUTHSES&&AUTHSES.access_token||RUBUP_SB_KEY)},
-      body:JSON.stringify({p_code:code}),
+      headers:{"Content-Type":"application/json","apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token},
+      body:JSON.stringify({code:code}),
       signal:controller.signal
     });
-    if(!response.ok){
-      const detail=await response.text().catch(()=>"");
-      throw new Error("Supabase "+response.status+(detail?" — "+detail.slice(0,180):""));
-    }
+    if(!response.ok)throw new Error("Promo service HTTP "+response.status);
     return await response.json();
-  }catch(e){
-    if(e.name==="AbortError")throw new Error("Supabase не ответил за 15 секунд");
-    throw e;
-  }finally{clearTimeout(timer);}
+  }catch(e){throw e}
+  finally{clearTimeout(timer)}
 }
 function applyPromoReward(type,value){
   S.tok=S.tok||{};
