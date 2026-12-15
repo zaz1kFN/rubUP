@@ -1472,6 +1472,7 @@ async function promo(){
     render();return;
   }
   if(S.used.includes(v))return toast("Этот промокод уже активирован");
+  if(!AUTHSES||!AUTHSES.access_token)return toast("Для общих промокодов войди в аккаунт");
   try{
     const result=await redeemSharedPromo(code);
     if(!result||result.ok!==true)return toast(result&&result.error==="already_used"?"Этот промокод уже активирован":"Такого промокода нет или он отключён");
