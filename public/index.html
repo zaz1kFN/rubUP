@@ -609,6 +609,7 @@ var GNICK=(AUTHSES&&AUTHSES.user&&AUTHSES.user.username)||(GSES&&(GSES.nick||GSE
 var GAVA=(AUTHSES&&AUTHSES.user&&AUTHSES.user.avatar)||(GSES&&GSES.ava)||"";
 var GSKIP=false;try{GSKIP=localStorage.getItem(SKIPK)=="1"}catch(e){}
 var SK=GCODE?"rubup_u_"+GCODE:"rubup";
+var GHASLOCAL=!!(AUTHSES&&localStorage.getItem(SK)),GSyncReady=!AUTHSES,gSyncTimer=0;
 var gMode="register";
 async function gRefreshAuth(){
   if(!AUTHSES||!AUTHSES.refresh_token)return;
@@ -619,6 +620,23 @@ async function gRefreshAuth(){
     AUTHSES=Object.assign({},AUTHSES,d,{expires_at:Date.now()+(d.expires_in||3600)*1000,user:AUTHSES.user});
     gWrite(AUTHK,AUTHSES);
   }catch(e){try{localStorage.removeItem(AUTHK)}catch(x){}location.reload()}
+}
+async function gInitCloud(){
+  try{
+    await gRefreshAuth();
+    if(!AUTHSES||!AUTHSES.access_token)return;
+    var url=RUBUP_URL+"/rest/v1/rubup_user_state?select=state&user_id=eq."+encodeURIComponent(GCODE);
+    var r=await fetch(url,{headers:{"apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token}});
+    if(!r.ok)throw new Error("Не удалось загрузить сохранение");
+    var rows=await r.json();
+    if(rows.length&&!GHASLOCAL){
+      localStorage.setItem(SK,JSON.stringify(rows[0].state));
+      location.reload();
+      return;
+    }
+    GSyncReady=true;
+    gPush(true);
+  }catch(e){console.warn("RubUP cloud sync:",e.message)}
 }
 var GAV=["Мишка","Сердце","Роза","Торт","Ракета","Кубок","Алмаз","Santa Hat","Lunar Snake","Mad Pumpkin","Genie Lamp","Plush Pepe","Scared Cat","Snoopdog","Toy Bear"],gSel="";
 function gEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -651,7 +669,10 @@ async function gSubmit(){
       try{
         var oldState=localStorage.getItem(oldCode?"rubup_u_"+oldCode:"rubup");
         var newKey="rubup_u_"+user.id;
-        if(oldState&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldState);
+        if(oldState&&!localStorage.getItem(newKey)){
+          var migrated=JSON.parse(oldState);migrated.rv=4;
+          localStorage.setItem(newKey,JSON.stringify(migrated));
+        }
       }catch(e){}
     }
     var session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Date.now()+(data.expires_in||3600)*1000,user:user};
@@ -685,13 +706,17 @@ function profCard(){
 }
 var gT=0;
 function gPush(now){
-  if(!GSRV||!GCODE)return;clearTimeout(gT);
-  var f=function(){
-    var tok=gRead(LIVEK,{}).token,st;if(!tok)return;
-    try{st=localStorage.getItem(SK)}catch(e){return}if(!st)return;
-    fetch(GSRV+"/api/save",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:tok,state:st}),keepalive:st.length<60000}).catch(function(){});
+  if(!AUTHSES||!AUTHSES.access_token||!GCODE||!GSyncReady)return;
+  clearTimeout(gSyncTimer);
+  var f=async function(){
+    var raw;try{raw=localStorage.getItem(SK)}catch(e){return}if(!raw)return;
+    try{
+      var response=await fetch(RUBUP_URL+"/rest/v1/rubup_user_state?on_conflict=user_id",{method:"POST",headers:{"apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:GCODE,state:JSON.parse(raw),updated_at:new Date().toISOString()})});
+      if(response.status===401){await gRefreshAuth();if(AUTHSES&&AUTHSES.access_token)gPush(true);return}
+      if(!response.ok)throw new Error("HTTP "+response.status);
+    }catch(e){console.warn("RubUP cloud save:",e.message)}
   };
-  if(now)f();else gT=setTimeout(f,2000);
+  if(now)f();else gSyncTimer=setTimeout(f,1200);
 }
 document.addEventListener("visibilitychange",function(){if(document.hidden)gPush(true)});
 function gDlServer(){
@@ -709,7 +734,7 @@ function gLogout(){
 function gGuest(){try{localStorage.removeItem(SKIPK)}catch(e){}setTimeout(function(){location.reload()},100)}
 document.addEventListener("DOMContentLoaded",function(){
   gHeader();
-  if(AUTHSES){gRefreshAuth();return;}
+  if(AUTHSES){gInitCloud();return;}
   if(GSKIP)return;
   var g=document.getElementById("gate");g.classList.add("on");
   var md=document.getElementById("md");if(md)md.classList.remove("s");
