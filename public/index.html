@@ -1872,10 +1872,10 @@ async function loadAdminPromos(){
 }
 async function adPromoAdd(){
   const input=$("#pn"),type=$("#pt"),value=$("#pv"),caseSelect=$("#pk");
-  const code=String(input&&input.value||"").trim().replace(/\\s+/g,"").toUpperCase();
+  const code=String(input&&input.value||"").trim().replace(/\s+/g,"").toUpperCase();
   if(code.length<3||code.length>32||!/^[A-Z0-9_-]+$/.test(code))return toast("Код: 3–32 символа A–Z, 0–9, дефис или подчёркивание");
   let reward_value="";
-  if(type.value==="c"){reward_value=String(Math.floor(Number(value&&value.value)||0));if(!/^\\d{1,9}$/.test(reward_value)||Number(reward_value)<1)return toast("Укажи корректную сумму звёзд")}
+  if(type.value==="c"){reward_value=String(Math.floor(Number(value&&value.value)||0));if(!/^\d{1,9}$/.test(reward_value)||Number(reward_value)<1)return toast("Укажи корректную сумму звёзд")}
   else{reward_value=caseSelect&&caseSelect.value;if(!reward_value||!C.some(c=>c.id===reward_value&&!c.free))return toast("Выбери существующий платный кейс")}
   try{await rubupAdminCall("create_promo",{code:code,reward_type:type.value,reward_value:reward_value});toast("Общий промокод создан");if(input)input.value="";loadAdminPromos()}catch(e){toast(e.message)}
 }
