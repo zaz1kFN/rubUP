@@ -599,14 +599,27 @@ nav button.on{color:#fff}
 var SERVER_URL="";
 var SRVSAVED="";try{var _m=/[?&]server=([^&#]+)/.exec(location.search);if(_m){var _s=decodeURIComponent(_m[1]);if(/^https?:\/\/[A-Za-z0-9.\-:\[\]]+\/?$/.test(_s))localStorage.setItem("rubup_srv",_s)}SRVSAVED=localStorage.getItem("rubup_srv")||""}catch(e){}
 var GSRV=(SERVER_URL||SRVSAVED||(/^https?:$/.test(location.protocol)?location.origin:"")).replace(/\/+$/,"");
-var SESK="rubup_session",LIVEK="rubup_live",SKIPK="rubup_skip";
+var SESK="rubup_session",AUTHK="rubup_auth",LIVEK="rubup_live",SKIPK="rubup_skip";
+var RUBUP_URL="https://jvynufsieglvacbuluvz.supabase.co",RUBUP_KEY="sb_publishable_Ip5CB2SeJOyEcwMIamGzEw_K7TKoLSc";
 function gRead(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d}catch(e){return d}}
 function gWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var GSES=gRead(SESK,null);
-var GCODE=(GSES&&GSES.code)||"";
-var GNICK=(GSES&&(GSES.nick||GSES.code))||"",GAVA=(GSES&&GSES.ava)||"";
+var AUTHSES=gRead(AUTHK,null),GSES=gRead(SESK,null);
+var GCODE=(AUTHSES&&AUTHSES.user&&AUTHSES.user.id)||(GSES&&GSES.code)||"";
+var GNICK=(AUTHSES&&AUTHSES.user&&AUTHSES.user.username)||(GSES&&(GSES.nick||GSES.code))||"";
+var GAVA=(AUTHSES&&AUTHSES.user&&AUTHSES.user.avatar)||(GSES&&GSES.ava)||"";
 var GSKIP=false;try{GSKIP=localStorage.getItem(SKIPK)=="1"}catch(e){}
 var SK=GCODE?"rubup_u_"+GCODE:"rubup";
+var gMode="register";
+async function gRefreshAuth(){
+  if(!AUTHSES||!AUTHSES.refresh_token)return;
+  if(AUTHSES.expires_at&&Date.now()<AUTHSES.expires_at-60000)return;
+  try{
+    var r=await fetch(RUBUP_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"apikey":RUBUP_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:AUTHSES.refresh_token})});
+    var d=await r.json();if(!r.ok||!d.access_token)throw new Error("session");
+    AUTHSES=Object.assign({},AUTHSES,d,{expires_at:Date.now()+(d.expires_in||3600)*1000,user:AUTHSES.user});
+    gWrite(AUTHK,AUTHSES);
+  }catch(e){try{localStorage.removeItem(AUTHK)}catch(x){}location.reload()}
+}
 var GAV=["Мишка","Сердце","Роза","Торт","Ракета","Кубок","Алмаз","Santa Hat","Lunar Snake","Mad Pumpkin","Genie Lamp","Plush Pepe","Scared Cat","Snoopdog","Toy Bear"],gSel="";
 function gEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function gAva(k,nick){return k&&typeof IMG!="undefined"&&IMG[k]?'<img src="'+IMG[k]+'" alt="">':'<span>'+gEsc(((nick||"?").trim()[0]||"?").toUpperCase())+'</span>'}
@@ -620,16 +633,43 @@ function gPick(k){
   document.querySelectorAll("#gav .ga").forEach(function(b){b.setAttribute("aria-checked",b.dataset.k==k?"true":"false")});
   gPrev();
 }
-function gSubmit(){
-  var nick=document.getElementById("gc").value.trim().replace(/\s+/g," ");
-  if(!/^[\p{L}\p{N}_.\- ]{2,16}$/u.test(nick))return gErr("Ник: 2–16 символов — буквы, цифры, пробел, _ . -");
-  if(!gSel)return gErr("Выбери аватарку");
-  var code="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  // прогресс гостя переносим в новый профиль, чтобы ничего не потерялось
-  try{var old=localStorage.getItem("rubup");if(old)localStorage.setItem("rubup_u_"+code,old)}catch(e){}
-  gWrite(SESK,{code:code,nick:nick,ava:gSel,t:Date.now()});
-  try{localStorage.removeItem(SKIPK)}catch(e){}
-  location.reload();
+async function gSubmit(){
+  var username=document.getElementById("gc").value.trim();
+  var password=document.getElementById("gpass").value;
+  var repeat=document.getElementById("gpass2").value;
+  if(!/^[a-zA-Z0-9_.-]{3,16}$/.test(username))return gErr("Логин: 3–16 символов, латиница, цифры, точка, _ и -");
+  if(password.length<8||password.length>72)return gErr("Пароль должен содержать от 8 до 72 символов");
+  if(gMode==="register"&&password!==repeat)return gErr("Пароли не совпадают");
+  if(gMode==="register"&&!gSel)return gErr("Выбери аватарку");
+  var btn=document.getElementById("gbtn");btn.disabled=true;btn.textContent="Подключаем…";gErr("");
+  try{
+    var response=await fetch("https://jvynufsieglvacbuluvz.supabase.co/functions/v1/rubup-auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:gMode,username:username,password:password,avatar:gSel})});
+    var data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Не удалось войти");
+    var user=data.user||{},oldCode=(GSES&&GSES.code)||"";
+    if(gMode==="register"){
+      try{
+        var oldState=localStorage.getItem(oldCode?"rubup_u_"+oldCode:"rubup");
+        var newKey="rubup_u_"+user.id;
+        if(oldState&&!localStorage.getItem(newKey))localStorage.setItem(newKey,oldState);
+      }catch(e){}
+    }
+    var session={access_token:data.access_token,refresh_token:data.refresh_token,expires_at:Date.now()+(data.expires_in||3600)*1000,user:user};
+    gWrite(AUTHK,session);gWrite(SESK,{code:user.id,nick:user.username||username,ava:user.avatar||gSel,t:Date.now()});
+    try{localStorage.removeItem(SKIPK)}catch(e){}
+    location.reload();
+  }catch(e){gErr(e.message||"Ошибка авторизации");btn.disabled=false;btn.textContent=gMode==="register"?"Создать аккаунт":"Войти"}
+}
+function gSetMode(mode){
+  gMode=mode==="login"?"login":"register";
+  var reg=gMode==="register";
+  document.getElementById("gpass2wrap").style.display=reg?"block":"none";
+  document.getElementById("gavwrap").style.display=reg?"block":"none";
+  document.getElementById("gmode-reg").classList.toggle("on",reg);
+  document.getElementById("gmode-login").classList.toggle("on",!reg);
+  document.getElementById("gbtn").textContent=reg?"Создать аккаунт":"Войти";
+  document.querySelector("#gate .gs").textContent=reg?"Создай аккаунт RubUP":"Войди в свой аккаунт RubUP";
+  gErr("");
 }
 function gSkip(){
   try{localStorage.setItem(SKIPK,"1")}catch(e){}
@@ -641,7 +681,7 @@ function gHeader(){
   b.title=GCODE?GNICK:"Гость";
 }
 function profCard(){
-  return '<div class="pcd"><div class="pa">'+(GCODE?gAva(GAVA,GNICK):"?")+'</div><div><b>'+gEsc(GCODE?GNICK:"Гость")+'</b><small>'+(GCODE?"Профиль на этом устройстве":"Без регистрации")+'</small></div></div>';
+  return '<div class="pcd"><div class="pa">'+(GCODE?gAva(GAVA,GNICK):"?")+'</div><div><b>'+gEsc(GCODE?GNICK:"Гость")+'</b><small>'+(AUTHSES?"Аккаунт сохранён на сервере":(GCODE?"Профиль на этом устройстве":"Без регистрации"))+'</small></div></div>';
 }
 var gT=0;
 function gPush(now){
@@ -663,13 +703,13 @@ function gDlServer(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
 }
 function gLogout(){
-  try{localStorage.removeItem(SESK);localStorage.removeItem(SKIPK)}catch(e){}
+  try{localStorage.removeItem(SESK);localStorage.removeItem(AUTHK);localStorage.removeItem(SKIPK)}catch(e){}
   setTimeout(function(){location.reload()},100);
 }
 function gGuest(){try{localStorage.removeItem(SKIPK)}catch(e){}setTimeout(function(){location.reload()},100)}
 document.addEventListener("DOMContentLoaded",function(){
   gHeader();
-  if(GCODE||GSKIP)return;
+  if(AUTHSES){gRefreshAuth();return;}\n  if(GSKIP)return;
   var g=document.getElementById("gate");g.classList.add("on");
   var md=document.getElementById("md");if(md)md.classList.remove("s");
   gSel=GAV[Math.floor(Math.random()*GAV.length)];
@@ -678,7 +718,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }).join("");
   var c=document.getElementById("gc");
   c.addEventListener("input",function(){gErr("");gPrev()});
-  c.addEventListener("keydown",function(e){if(e.key=="Enter")gSubmit()});
+  c.addEventListener("keydown",function(e){if(e.key=="Enter")gSubmit()});\n  document.getElementById("gpass").addEventListener("keydown",function(e){if(e.key==="Enter")gSubmit()});
   gPick(gSel);
 });
 </script>
@@ -1045,12 +1085,15 @@ html[data-view="mobile"][data-plat="android"] .big,html[data-view="mobile"][data
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
-<div id="gate"><div class="gb"><div class="logo">Rub<span style="color:var(--gold)">UP</span></div><p class="gs">Придумай ник и выбери аватарку</p>
+<div id="gate"><div class="gb"><div class="logo">Rub<span style="color:var(--gold)">UP</span></div><p class="gs">Создай аккаунт RubUP</p>
+<div class="seg" style="margin:0 0 12px"><button type="button" id="gmode-reg" class="on" onclick="gSetMode('register')">Регистрация</button><button type="button" id="gmode-login" onclick="gSetMode('login')">Вход</button></div>
 <div class="gpv" id="gpv"></div>
-<input id="gc" placeholder="Твой ник" maxlength="16" autocomplete="nickname" spellcheck="false" aria-label="Ник">
-<div class="gav" id="gav" role="radiogroup" aria-label="Аватарка"></div>
-<p class="ge" id="ge" role="alert"></p><button class="big" id="gbtn" onclick="gSubmit()">Начать</button>
-<button class="gskip" type="button" onclick="gSkip()">Пропустить регистрацию</button></div></div>
+<input id="gc" placeholder="Логин (3–16 символов)" maxlength="16" autocomplete="username" spellcheck="false" aria-label="Логин">
+<input id="gpass" type="password" placeholder="Пароль (от 8 символов)" minlength="8" maxlength="72" autocomplete="new-password" style="width:100%;min-height:44px;margin:8px 0;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--rad-1)">
+<div id="gpass2wrap"><input id="gpass2" type="password" placeholder="Повтори пароль" maxlength="72" autocomplete="new-password" style="width:100%;min-height:44px;margin:0 0 8px;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:var(--rad-1)"></div>
+<div id="gavwrap"><p class="mut" style="text-align:left;margin:8px 0">Выбери аватарку</p><div class="gav" id="gav" role="radiogroup" aria-label="Аватарка"></div></div>
+<p class="ge" id="ge" role="alert"></p><button class="big" id="gbtn" onclick="gSubmit()">Создать аккаунт</button>
+<button class="gskip" type="button" onclick="gSkip()">Продолжить как гость</button></div></div>
 <header><div class="logo"><svg class="garland" viewBox="0 0 112 24" aria-hidden="true"><defs><radialGradient id="gbr" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb1b1"/><stop offset=".5" stop-color="#ff3b3b"/><stop offset="1" stop-color="#801e1e"/></radialGradient><radialGradient id="ggr"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient><radialGradient id="gby" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#80641d"/></radialGradient><radialGradient id="ggy"><stop offset="0" stop-color="#ffc83a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc83a" stop-opacity="0"/></radialGradient><radialGradient id="gbg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b2eeca"/><stop offset=".5" stop-color="#3fd47a"/><stop offset="1" stop-color="#206a3d"/></radialGradient><radialGradient id="ggg"><stop offset="0" stop-color="#3fd47a" stop-opacity=".55"/><stop offset="1" stop-color="#3fd47a" stop-opacity="0"/></radialGradient><radialGradient id="gbb" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b0dcff"/><stop offset=".5" stop-color="#3aa8ff"/><stop offset="1" stop-color="#1d5480"/></radialGradient><radialGradient id="ggb"><stop offset="0" stop-color="#3aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#3aa8ff" stop-opacity="0"/></radialGradient></defs><path d="M0 3Q14 14 28 5Q42 14 56 5Q70 14 84 5Q98 14 112 4" fill="none" stroke="#454545" stroke-width="1.2"/><circle class="gl" cx="14" cy="14.5" r="8" fill="url(#ggr)" style="animation-delay:-0.00s"/><rect x="12.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="14" cy="14.5" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="13.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="28" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-0.37s"/><rect x="26.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="28" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="27.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="42" cy="14.8" r="8" fill="url(#ggg)" style="animation-delay:-0.74s"/><rect x="40.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="42" cy="14.8" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="41.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="56" cy="10" r="8" fill="url(#ggb)" style="animation-delay:-1.11s"/><rect x="54.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="56" cy="10" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="55.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="70" cy="14.8" r="8" fill="url(#ggr)" style="animation-delay:-1.48s"/><rect x="68.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="70" cy="14.8" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="69.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="84" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-1.85s"/><rect x="82.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="84" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="83.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="98" cy="14.5" r="8" fill="url(#ggg)" style="animation-delay:-2.22s"/><rect x="96.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="98" cy="14.5" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="97.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="111" cy="9" r="8" fill="url(#ggb)" style="animation-delay:-0.19s"/><rect x="109.7" y="3.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="111" cy="9" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="110.3" cy="8" rx=".6" ry=".9" fill="#fff" opacity=".7"/></svg>Rub<b>UP<svg viewBox="0 0 70 18" aria-hidden="true"><path d="M3 13C20 19 46 15 64 5"/><path d="M53 3l12 2-4 11"/></svg><svg class="snowman" viewBox="0 0 32 42" aria-hidden="true"><defs><radialGradient id="sg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e3ebf4"/><stop offset="1" stop-color="#9fb0c6"/></radialGradient><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset=".5" stop-color="#101216"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#f29a3a"/><stop offset="1" stop-color="#b8501a"/></linearGradient></defs><ellipse cx="16" cy="40.8" rx="10" ry="1.3" fill="#000" opacity=".45"/><circle cx="16" cy="32.5" r="8.5" fill="url(#sg)"/><circle cx="16" cy="21" r="6.6" fill="url(#sg)"/><circle cx="16" cy="11.6" r="5.1" fill="url(#sg)"/><g stroke="#4a3320" stroke-width="1" stroke-linecap="round" fill="none"><path d="M10 20.5L3.5 16.5M3.5 16.5L2.4 13.8M5.4 17.6L3.4 18.8"/><path d="M22 20.5L28.5 16.5M28.5 16.5L29.6 13.8M26.6 17.6L28.6 18.8"/></g><ellipse cx="16" cy="7.6" rx="6.8" ry="1.5" fill="#0c0d10"/><rect x="11" y="1.4" width="10" height="6.3" rx=".9" fill="url(#hg)"/><rect x="11" y="5.5" width="10" height="1.3" fill="#5a1a22"/><ellipse cx="16" cy="16.6" rx="6.4" ry="1.9" fill="#8e1f2b"/><path d="M19.6 17.4h2.8l.3 5.6a1 1 0 0 1-1 1h-.8a1 1 0 0 1-1-1z" fill="#7a1824"/><circle cx="14.2" cy="10.6" r=".65" fill="#0a0a0a"/><circle cx="17.8" cy="10.6" r=".65" fill="#0a0a0a"/><path d="M16 11.9l4.6 1-4.6.9z" fill="url(#cg)"/><g fill="#0a0a0a"><circle cx="13.6" cy="14" r=".35"/><circle cx="14.8" cy="14.5" r=".35"/><circle cx="16" cy="14.7" r=".35"/><circle cx="17.2" cy="14.5" r=".35"/><circle cx="18.4" cy="14" r=".35"/><circle cx="16" cy="19.8" r=".75"/><circle cx="16" cy="22.8" r=".75"/><circle cx="16" cy="29" r=".75"/></g></svg></b><small>демо, валюта виртуальная</small></div><div class="hr"><button id="adb" onclick="go('admin')" style="display:none" aria-label="Админ-панель"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></button><div id="bal"></div><button id="pf" onclick="go('settings')" aria-label="Профиль"></button><button id="infob" onclick="go('info')" aria-label="Инфо о RubUP" title="Инфо о RubUP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></svg></button><button id="gear" onclick="go('settings')" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button></div></header>
 <div class="ny" id="ny"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2l-6 8h3l-5 7h5l-2 4h10l-2-4h5l-5-7h3z' fill='#2f8f5b'/><rect x='10.5' y='19' width='3' height='3' fill='#7a4b1e'/><circle cx='9' cy='12' r='1.1' fill='#c12a39'/><circle cx='14.5' cy='15' r='1.1' fill='#f2c14e'/><path d='M12 1l.7 1.5 1.6.2-1.2 1.1.3 1.6L12 4.6 10.6 5.4l.3-1.6L9.700 2.700l1.600-.2z' fill='#f6d36b'/></svg><span id="nyt"></span></div>
 <div id="rubup-livebar" aria-live="polite"><div class="rul-top"><i class="rul-dot"></i><span>Сейчас на сайте</span><strong class="rul-count" id="rul-online">—</strong></div><div class="rul-sub">Посетителей онлайн</div><div class="rul-feed-title">Последние выигрыши <span class="rul-live">● LIVE</span></div><div id="rul-wins"><div class="rul-empty">Загружаем ленту…</div></div></div>
