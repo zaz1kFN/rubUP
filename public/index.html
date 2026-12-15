@@ -719,7 +719,7 @@ function gPush(now){
       var saved=await response.json();if(saved&&saved[0]&&saved[0].updated_at)localStorage.setItem("rubup_cloud_version_"+GCODE,saved[0].updated_at);
     }catch(e){console.warn("RubUP cloud save:",e.message)}
   };
-  if(now)f();else gSyncTimer=setTimeout(f,1200);
+  if(now)return f();else gSyncTimer=setTimeout(f,1200);
 }
 document.addEventListener("visibilitychange",function(){if(document.hidden)gPush(true)});
 function gDlServer(){
@@ -1287,7 +1287,7 @@ function render(){
   const nk=k=="case"||k=="advent"||k=="bp"?"cases":["up","mines","crash","towers"].includes(k)?"games":k;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==nk));
   const V={info:infoV,admin:adminV,settings:settingsV,cases:casesV,advent:advV,bp:bpV,promo:promoV,auto:autoV,report:reportV,up:upV,shop:shopV,inv:invV,games:gamesV,mines:minesV,crash:crashV,towers:towersV};
-  $("#main").innerHTML=k=="case"?caseV(view.split(":")[1]):(V[k]||invV)();if(k=="up")ugRefresh();
+  $("#main").innerHTML=k=="case"?caseV(view.split(":")[1]):(V[k]||invV)();if(k=="up")ugRefresh();if(k=="inv")loadMyWithdrawals();if(k=="admin"){if(adT==="pr")loadAdminPromos();if(adT==="wd")loadAdminWithdrawals()}
 }
 function casesV(){
   const list=[...C.filter(c=>c.ny),...C.filter(c=>!c.ny)].filter(c=>cfl=="all"||(cfl=="ny"?c.ny:!c.ny)),ad=advCount();
@@ -1422,7 +1422,7 @@ async function redeemSharedPromo(code){
   try{
     const response=await fetch(RUBUP_SB_URL+"/rest/v1/rpc/redeem_rubup_promo",{
       method:"POST",
-      headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+RUBUP_SB_KEY},
+      headers:{"Content-Type":"application/json","apikey":RUBUP_SB_KEY,"Authorization":"Bearer "+(AUTHSES&&AUTHSES.access_token||RUBUP_SB_KEY)},
       body:JSON.stringify({p_code:code}),
       signal:controller.signal
     });
@@ -1474,9 +1474,10 @@ async function promo(){
   if(S.used.includes(v))return toast("Этот промокод уже активирован");
   try{
     const result=await redeemSharedPromo(code);
-    if(!result||result.ok!==true)return toast("Такого промокода нет или он отключён");
-    applyPromoReward(result.reward_type,String(result.reward_value));
-    S.used.push(v);save();
+    if(!result||result.ok!==true)return toast(result&&result.error==="already_used"?"Этот промокод уже активирован":"Такого промокода нет или он отключён");
+    if(!AUTHSES)return toast("Для общих промокодов войди в аккаунт");
+    if(result.state){S.stars=Number(result.state.stars)||0;S.tok=result.state.tok||{};S.used=result.state.used||[];save();}
+    else{applyPromoReward(result.reward_type,String(result.reward_value));S.used.push(v);save();}
     render();
   }catch(e){
     console.error("RubUP shared promo:",e);
@@ -1488,9 +1489,30 @@ function invV(){
   const cnt={};S.inv.forEach(i=>cnt[i]=(cnt[i]||0)+1);
   const ids=Object.keys(cnt).map(Number).sort((a,b)=>G[b][2]-G[a][2]);
   const tot=S.inv.reduce((s,i)=>s+G[i][2],0);
-  if(!ids.length)return `<h2>Инвентарь</h2><div class="empty"><div class="ei">🎁</div><b>Инвентарь пуст</b><span>Открой кейс, и подарок появится здесь</span><button class="big" onclick="go('cases')">К кейсам</button></div>`;
-  return `<h2>Инвентарь</h2><div class="resb"><span>Подарков: <b>${S.inv.length}</b><br><span class="mut">Стоимость ${fmt(tot)} ⭐</span></span><button onclick="sellAll()">Продать всё</button></div>
-  <div class="grid">${ids.map(i=>`<div class="g" style="--r:${rar(G[i][2])}">${cnt[i]>1?`<em>×${cnt[i]}</em>`:""}<b>${ic(i)}</b>${G[i][1]}${isN(i)&&vsum(i)?`<small class="mut" style="display:block;font-size:10px">${vsum(i)}</small>`:""}<i>${fmt(G[i][2])} ⭐</i><button class="sell" onclick="sellOne(${i})">Продать</button></div>`).join("")}</div>`;
+  if(!ids.length)return '<h2>Инвентарь</h2><div class="empty"><div class="ei">🎁</div><b>Инвентарь пуст</b><span>Открой кейс, и подарок появится здесь</span><button class="big" onclick="go(\\'cases\\')">К кейсам</button></div><div id="withdrawalHistory"></div>';
+  return '<h2>Инвентарь</h2><div class="resb"><span>Подарков: <b>'+S.inv.length+'</b><br><span class="mut">Стоимость '+fmt(tot)+' ⭐</span></span><button onclick="sellAll()">Продать всё</button></div>'+
+  '<p class="mut">Вывод отправляет заявку администратору. Подарок резервируется до решения.</p><div class="grid">'+ids.map(i=>'<div class="g" style="--r:'+rar(G[i][2])+'">'+(cnt[i]>1?'<em>×'+cnt[i]+'</em>':'')+'<b>'+ic(i)+'</b>'+G[i][1]+(isN(i)&&vsum(i)?'<small class="mut" style="display:block;font-size:10px">'+vsum(i)+'</small>':'')+'<i>'+fmt(G[i][2])+' ⭐</i><button class="sell" onclick="sellOne('+i+')">Продать</button><button class="ad-b" onclick="requestGiftWithdrawal('+i+')">Вывести подарок</button></div>').join('')+'</div><div id="withdrawalHistory"></div>';
+}
+async function requestGiftWithdrawal(index){
+  if(!AUTHSES||!AUTHSES.access_token)return toast("Для вывода войди в аккаунт");
+  if(!Number.isInteger(index)||!S.inv.includes(index))return toast("Подарок не найден в инвентаре");
+  try{
+    await gPush(true);
+    var r=await fetch(RUBUP_URL+"/functions/v1/rubup-withdrawal",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+AUTHSES.access_token,"apikey":RUBUP_KEY},body:JSON.stringify({gift_index:index})});
+    var d=await r.json();if(!r.ok)throw new Error(d.error||"Не удалось отправить заявку");
+    if(d.request&&d.request.state&&Array.isArray(d.request.state.inv)){S.inv=d.request.state.inv;localStorage.setItem(SK,JSON.stringify(S));await gPush(true);}
+    toast("Заявка на вывод отправлена");render();
+  }catch(e){toast(e.message||"Ошибка вывода")}
+}
+async function loadMyWithdrawals(){
+  var el=$("#withdrawalHistory");if(!el||!AUTHSES||!AUTHSES.access_token)return;
+  try{
+    await gRefreshAuth();
+    var r=await fetch(RUBUP_URL+"/rest/v1/rubup_gift_withdrawals?select=id,gift_name,gift_value,status,admin_note,created_at&order=created_at.desc&limit=20",{headers:{"apikey":RUBUP_KEY,"Authorization":"Bearer "+AUTHSES.access_token}});
+    if(!r.ok)return;
+    var rows=await r.json();
+    el.innerHTML=rows.length?'<h3 class="ad-h">Мои заявки на вывод</h3>'+rows.map(x=>'<div class="ad-i"><div><b>'+esc(x.gift_name)+'</b><span class="mut">'+new Date(x.created_at).toLocaleString("ru-RU")+'</span>'+(x.admin_note?'<small class="mut">'+esc(x.admin_note)+'</small>':'')+'</div><em class="'+(x.status==="new"?"f":x.status==="rejected"?"u":"s")+'">'+({new:"На рассмотрении",approved:"Одобрена",rejected:"Отклонена",paid:"Выполнена"}[x.status]||x.status)+'</em></div>').join(''):'<p class="mut">Заявок на вывод пока нет.</p>';
+  }catch(e){console.warn("Withdrawal history:",e)}
 }
 function autoV(){return `<h2>Рулетка NFT</h2><p class="mut">Промокод принят. Рулетка запустится сама.</p><div class="win"><div class="st" id="st">${Array.from({length:6},()=>gc(pick(NP))).join("")}</div></div><div id="res"></div>`}
 function auto(){
@@ -1763,10 +1785,10 @@ function adConf(b,label,fn){
 }
 function adminV(){
   if(!admOk())return `<h2>Нет доступа</h2><p class="mut">Нужен вход по паролю.</p>`;
-  const T=[["ov","Обзор"],["nf","NFT склад"],["bl","Выдача"],["pr","Промокоды"],["cs","Кейсы"],["dt","Данные"],["lg","Журнал"]];
+  const T=[["ov","Обзор"],["nf","NFT склад"],["bl","Выдача"],["pr","Промокоды"],["wd","Выводы"],["cs","Кейсы"],["dt","Данные"],["lg","Журнал"]];
   return `<button class="back" onclick="go('cases')">← В приложение</button><h2>Админ-панель</h2>
   <div class="ad-tabs">${T.map(([k,l])=>`<button class="${adT==k?"on":""}" onclick="adSet('${k}')">${l}</button>`).join("")}</div>`
-  +({ov:adOv,nf:adNf,bl:adBl,pr:adPr,cs:adCs,dt:adDt,lg:adLg}[adT]||adOv)();
+  +({ov:adOv,nf:adNf,bl:adBl,pr:adPr,wd:adWithdrawals,cs:adCs,dt:adDt,lg:adLg}[adT]||adOv)();
 }
 function adNf(){
   return `<div class="ad-c"><h3>Склад NFT-подарков</h3><p class="mut">Впиши, на сколько пополнить, и нажми на нужный вид. Склад хранится на этом устройстве.</p>
