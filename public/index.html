@@ -1306,6 +1306,7 @@ let view="cases",busy=false,dispS=S.stars,bet=100,hist=[],cur="s";
 C.forEach(c=>{
   const a=G.map((g,i)=>({i,p:g[2]})).filter(x=>x.p>=c.min&&x.p<=c.max&&(c.only?c.only.includes(x.i):isB(x.i)&&!(c.id=="rubup"&&x.i>29&&x.p>200)));
   const t=a.reduce((s,x)=>s+x.p**-(c.k??.5),0);a.forEach(x=>x.ch=x.p**-(c.k??.5)/t);
+  if(c.id==="allin"){const jackpot=a.find(x=>x.i===25),rest=a.filter(x=>x.i!==25),sum=rest.reduce((v,x)=>v+x.ch,0);if(jackpot&&sum>0){jackpot.ch=.0044;rest.forEach(x=>x.ch=x.ch/sum*.9956)}}
   c.pool=a;a.inf=!!c.inf;c.ev=a.reduce((s,x)=>s+x.ch*x.p,0);c.cost=c.free?0:c.fix||Math.round(c.ev/.92);
 });
 const pick=pl=>{const a=pl.filter(x=>pl.inf||av(x.i)),t=a.reduce((s,x)=>s+x.ch,0);let r=rnd()*t;for(const x of a){if((r-=x.ch)<0)return x.i}return a.length?a[a.length-1].i:pl[0].i};
