@@ -1169,6 +1169,19 @@ html[data-view="mobile"][data-plat="android"] .big,html[data-view="mobile"][data
  .c b .gi{width:56px;height:56px}
 }
 </style>
+<style id="multi-case-reels">
+.rolllane{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line));border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--ac) 8%,var(--card)),var(--card2),color-mix(in srgb,var(--ac) 8%,var(--card)));margin:5px 0;min-height:110px;box-shadow:inset 0 0 24px #0002}
+.rolllane .st{min-height:110px;align-items:center;padding:3px 0}
+.rolllane .c{flex:0 0 88px;height:100px;border-radius:12px;transition:filter .25s,transform .25s}
+.rolllane .c b{font-size:36px;filter:drop-shadow(0 5px 8px #0004)}
+.rollnum{position:absolute;z-index:4;left:8px;top:7px;padding:3px 7px;border-radius:20px;background:var(--ac);color:var(--on-ac);font-size:10px;font-weight:900;box-shadow:0 2px 10px color-mix(in srgb,var(--ac) 35%,transparent)}
+.rolllane::after{content:"";position:absolute;z-index:3;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:var(--ac);box-shadow:0 0 13px var(--ac);pointer-events:none}
+.multi-reels{display:flex;flex-direction:column;gap:4px}
+.multi-reels .rolllane{margin:0}
+.multi-reels .rolllane .c{background:color-mix(in srgb,var(--card2) 88%,var(--ac) 12%)}
+@media(max-width:520px){.rolllane,.rolllane .st{min-height:88px}.rolllane .c{flex-basis:72px;height:80px}.rolllane .c b{font-size:29px}.rollnum{left:5px;top:4px}}
+@media(prefers-reduced-motion:reduce){.rolllane .c{transition:none}}
+</style>
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
@@ -1408,14 +1421,23 @@ function openCase(id){
   if(c.free){if(ready())S.daily=Date.now();else S.tok[id]--}else{const t=Math.min(S.tok[id]||0,n);S.tok[id]=(S.tok[id]||0)-t;S.stars-=(n-t)*c.cost}
   dispS=S.stars;head();
   $("#go").disabled=true;$("#res").innerHTML="";
-  LSRC=c.n;const vv=[],used=new Set(),pickU=()=>{let t=c.pool.filter(x=>!used.has(x.i));t.inf=c.pool.inf;if(!t.some(x=>t.inf||av(x.i))){used.clear();t=c.pool}return pick(t)},ws=Array.from({length:n},()=>{const i=n>1?pickU():pick(c.pool);used.add(i);vv.push(c.inf?claimInf(i):claim(i));return i}),w=ws.reduce((a,b)=>G[b][2]>G[a][2]?b:a),arr=[];S.pend=ws.slice();save();
-  for(let k=0;k<60;k++)arr.push(k==52?w:pick(c.pool));
-  strip($("#st"),arr.map((x,k)=>gc(x,c.inf?(k==52?vv[ws.indexOf(w)]:rv()):null)).join(""),52,92,()=>{
+  LSRC=c.n;const vv=[],used=new Set(),pickU=()=>{let t=c.pool.filter(x=>!used.has(x.i));t.inf=c.pool.inf;if(!t.some(x=>t.inf||av(x.i))){used.clear();t=c.pool}return pick(t)},ws=Array.from({length:n},()=>{const i=n>1?pickU():pick(c.pool);used.add(i);vv.push(c.inf?claimInf(i):claim(i));return i}),w=ws.reduce((a,b)=>G[b][2]>G[a][2]?b:a);S.pend=ws.slice();save();
+  const reel=$("#st");
+  if(n>1){reel.innerHTML=ws.map((_,k)=>'<div class="rolllane"><span class="rollnum">'+(k+1)+'</span><div class="st" id="reel'+k+'"></div></div>').join("");reel.classList.add("multi-reels")}else reel.classList.remove("multi-reels");
+  let finished=0;
+  const finish=()=>{
+    if(++finished!==n)return;
     flushPend();bpXp(20*n);{const q=S.stat=S.stat||{};q.op=(q.op||0)+n;q.won=(q.won||0)+ws.reduce((a,i)=>a+G[i][2],0)}save();busy=false;
     const r=$("#res");if(!r)return;
-    if(n==1)r.innerHTML=`<div class="resb"><span>Выпало: <b>${ic(w)} ${G[w][1]}${vv[0]!=null?" · "+V[vv[0]][0]:""}</b><br><span class="mut">${fmt(G[w][2])} ⭐, уже в инвентаре</span></span><button onclick="sellRes(${w})">Продать</button></div>`;
-    else{const tot=ws.reduce((s,i)=>s+G[i][2],0);r.innerHTML=`<div class="resb"><span>Выпало ×${n}<br><span class="mut">на ${fmt(tot)} ⭐, всё в инвентаре</span></span><button onclick="sellMany('${ws.join()}')">Продать всё</button></div><div class="grid">${ws.map((i,k)=>`<div class="g${c.inf?" gv":""}" style="--r:${rar(G[i][2])}${c.inf?";--vc:"+VC[vv[k]]:""}"><b>${ic(i)}</b>${G[i][1]}${c.inf?`<small class="mut" style="display:block;font-size:10px">${V[vv[k]][0]}</small>`:""}<i>${fmt(G[i][2])} ⭐</i></div>`).join("")}</div>`}
-    const b=$("#go");b.textContent=lblOf(c,c.free?1:qty);b.disabled=c.free&&!dOk();
+    if(n==1)r.innerHTML='<div class="resb"><span>Выпало: <b>'+ic(w)+' '+G[w][1]+(vv[0]!=null?' · '+V[vv[0]][0]:"")+'</b><br><span class="mut">'+fmt(G[w][2])+' ⭐, уже в инвентаре</span></span><button onclick="sellRes('+w+')">Продать</button></div>';
+    else{const tot=ws.reduce((s,i)=>s+G[i][2],0);r.innerHTML='<div class="resb"><span>Выпало ×'+n+'<br><span class="mut">на '+fmt(tot)+' ⭐, всё в инвентаре</span></span><button onclick="sellMany(\''+ws.join()+'\')">Продать всё</button></div><div class="grid">'+ws.map((i,k)=>'<div class="g'+(c.inf?' gv':'')+'" style="--r:'+rar(G[i][2])+(c.inf?';--vc:'+VC[vv[k]]:"")+'"><b>'+ic(i)+'</b>'+G[i][1]+(c.inf?'<small class="mut" style="display:block;font-size:10px">'+V[vv[k]][0]+'</small>':"")+'<i>'+fmt(G[i][2])+' ⭐</i></div>').join("")+'</div>'}
+    const btn=$("#go");btn.textContent=lblOf(c,c.free?1:qty);btn.disabled=c.free&&!dOk();
+  };
+  ws.forEach((winner,k)=>{
+    const target=n>1?$("#reel"+k):$("#st"),arr=[];
+    for(let j=0;j<60;j++)arr.push(j==52?winner:pick(c.pool));
+    const winnerV=c.inf?vv[k]:null;
+    strip(target,arr.map((x,j)=>gc(x,c.inf?(j==52?winnerV:rv()):null)).join(""),52,92,finish);
   });
 }
 function sellMany(s){
