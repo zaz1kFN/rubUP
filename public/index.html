@@ -1847,47 +1847,56 @@ function adTok(id){S.tok[id]=(S.tok[id]||0)+1;adDone("Выдан кейс: "+C.f
 function adDaily(){S.daily=0;adDone("Таймер кейса дня сброшен")}
 function adClrInv(){S.inv=[];ug.sel=[];ug.t=null;adDone("Инвентарь очищен")}
 
+async function rubupAdminCall(action,payload){
+  if(!AUTHSES||!AUTHSES.access_token)throw new Error("Войди в аккаунт администратора");
+  await gRefreshAuth();
+  var r=await fetch(RUBUP_URL+"/functions/v1/rubup-admin",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+AUTHSES.access_token,"apikey":RUBUP_KEY},body:JSON.stringify(Object.assign({action:action},payload||{}))});
+  var d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"Нет доступа к серверной админ-панели");
+  return d;
+}
 function adPr(){
-  const cp=S.cp||{},nm=S.cpn||{},ks=Object.keys(cp);
-  const rw=r=>r[0]=="c"?fmt(r[1])+" ⭐":"кейс: "+((C.find(c=>c.id==r[1])||{}).n||r[1]);
-  const cs=C.filter(c=>!c.free).map(c=>`<option value="${c.id}">${c.n}</option>`).join("");
-  const bi=Object.keys(P),biUsed=bi.filter(h=>S.used.includes(h)).length;
-  return `<div class="ad-c"><h3>Новый промокод</h3>
-  <input id="pn" placeholder="Код, например SUMMER" autocapitalize="characters" style="text-transform:uppercase">
-  <select id="pt"><option value="c">Награда: звёзды</option><option value="t">Награда: кейс</option></select>
-  <input id="pv" type="number" inputmode="numeric" min="1" placeholder="Сколько звёзд (для награды звёздами)">
-  <select id="pk">${cs}</select>
-  <button class="ad-b" onclick="adPromoAdd()">Создать промокод</button></div>
-  <h3 class="ad-h">Созданные промокоды (${ks.length})</h3>
-  ${ks.length?ks.map(h=>{const u=S.used.includes(h);return `<div class="ad-i"><div><b>${esc(nm[h]||"код скрыт")}</b><span class="mut">${rw(cp[h])}</span></div><em class="${u?"u":"f"}">${u?"активирован":"свободен"}</em>${u?`<button class="ad-b gh s" onclick="adPromoReset('${h}')">Сбросить</button>`:""}<button class="ad-b dg s" onclick="adPromoDel('${h}')">Удалить</button></div>`}).join(""):`<p class="mut">Пока нет. Создай первый код выше.</p>`}
-  <div class="ad-c"><h3>Встроенные коды</h3><p class="mut">Активировано ${biUsed} из ${bi.length}.</p><button class="ad-b dg" onclick="adConf(this,'Сбросить все активации',adResetUsed)">Сбросить все активации</button></div>`;
+  const cs=C.filter(c=>!c.free).map(c=>'<option value="'+c.id+'">'+c.n+'</option>').join("");
+  return '<div class="ad-c"><h3>Новый общий промокод</h3>'+
+  '<input id="pn" placeholder="Код, например SUMMER" autocapitalize="characters" style="text-transform:uppercase">'+
+  '<select id="pt"><option value="c">Награда: звёзды</option><option value="t">Награда: кейс</option></select>'+
+  '<input id="pv" type="number" inputmode="numeric" min="1" placeholder="Сколько звёзд">'+
+  '<select id="pk">'+cs+'</select>'+
+  '<button class="ad-b" onclick="adPromoAdd()">Создать для всех игроков</button></div>'+
+  '<h3 class="ad-h">Общие промокоды</h3><div id="sharedPromoList"><p class="mut">Загружаю список…</p></div>';
 }
-function adPromoAdd(){
+async function loadAdminPromos(){
+  const el=$("#sharedPromoList");if(!el)return;
+  try{
+    const d=await rubupAdminCall("list_promos"),items=d.items||[];
+    el.innerHTML=items.length?items.map(x=>'<div class="ad-i"><div><b>'+esc(x.code)+'</b><span class="mut">'+(x.reward_type==="c"?fmt(Number(x.reward_value))+" ⭐":"Кейс: "+esc((C.find(c=>c.id===x.reward_value)||{}).n||x.reward_value))+' · использован '+x.used_count+' раз</span></div><em class="'+(x.active?"f":"u")+'">'+(x.active?"активен":"выключен")+'</em><button class="ad-b gh s" onclick="adPromoReset(\\''+esc(x.code)+'\\')">Сбросить</button><button class="ad-b dg s" onclick="adPromoDel(\\''+esc(x.code)+'\\')">Удалить</button></div>').join(""):'<p class="mut">Общих промокодов пока нет.</p>';
+  }catch(e){el.innerHTML='<p class="mut">'+esc(e.message)+'</p>'}
+}
+async function adPromoAdd(){
   const input=$("#pn"),type=$("#pt"),value=$("#pv"),caseSelect=$("#pk");
-  if(!input||!type)return toast("Форма промокода не найдена");
-  const code=String(input.value||"").trim().replace(/\s+/g,"").toUpperCase();
-  if(code.length<3)return toast("Код — минимум 3 символа");
-  if(code.length>32||!/^[A-Z0-9_-]+$/.test(code))return toast("Используй 3–32 символа: A–Z, 0–9, дефис или подчёркивание");
-  const h=hs(code);
-  S.cp=S.cp&&typeof S.cp==="object"?S.cp:{};
-  S.cpn=S.cpn&&typeof S.cpn==="object"?S.cpn:{};
-  if(Object.prototype.hasOwnProperty.call(P,h)||Object.prototype.hasOwnProperty.call(S.cp,h)||(typeof ADH!=="undefined"&&h===ADH)||(typeof ADH2!=="undefined"&&h===ADH2)||(typeof ADH3!=="undefined"&&h===ADH3))return toast("Такой код уже существует");
-  let reward;
-  if(type.value==="c"){
-    const amount=Math.floor(Number(value&&value.value)||0);
-    if(!Number.isSafeInteger(amount)||amount<1||amount>100000000)return toast("Укажи корректную сумму звёзд");
-    reward=["c",amount];
-  }else if(type.value==="t"){
-    const id=caseSelect&&caseSelect.value;
-    if(!id||!C.some(c=>c.id===id&&!c.free))return toast("Выбери существующий платный кейс");
-    reward=["t",id];
-  }else return toast("Выбери тип награды");
-  S.cp[h]=reward;S.cpn[h]=code;
-  adDone("Создан промокод "+code);
+  const code=String(input&&input.value||"").trim().replace(/\\s+/g,"").toUpperCase();
+  if(code.length<3||code.length>32||!/^[A-Z0-9_-]+$/.test(code))return toast("Код: 3–32 символа A–Z, 0–9, дефис или подчёркивание");
+  let reward_value="";
+  if(type.value==="c"){reward_value=String(Math.floor(Number(value&&value.value)||0));if(!/^\\d{1,9}$/.test(reward_value)||Number(reward_value)<1)return toast("Укажи корректную сумму звёзд")}
+  else{reward_value=caseSelect&&caseSelect.value;if(!reward_value||!C.some(c=>c.id===reward_value&&!c.free))return toast("Выбери существующий платный кейс")}
+  try{await rubupAdminCall("create_promo",{code:code,reward_type:type.value,reward_value:reward_value});toast("Общий промокод создан");if(input)input.value="";loadAdminPromos()}catch(e){toast(e.message)}
 }
-function adPromoDel(h){const n=(S.cpn||{})[h]||"";delete S.cp[h];delete S.cpn[h];S.used=S.used.filter(x=>x!=h);adDone("Удалён промокод "+n)}
-function adPromoReset(h){S.used=S.used.filter(x=>x!=h);adDone("Активация сброшена: "+((S.cpn||{})[h]||""))}
-function adResetUsed(){S.used=[];adDone("Все активации сброшены")}
+async function adPromoDel(code){try{await rubupAdminCall("delete_promo",{code:code});toast("Промокод удалён");loadAdminPromos()}catch(e){toast(e.message)}}
+async function adPromoReset(code){try{await rubupAdminCall("reset_promo",{code:code});toast("Активации сброшены");loadAdminPromos()}catch(e){toast(e.message)}}
+function adResetUsed(){loadAdminPromos()}
+function adWithdrawals(){
+  return '<div class="ad-c"><h3>Заявки на вывод подарков</h3><p class="mut">Подарок резервируется при отправке заявки. При отклонении возвращается в инвентарь.</p><div id="adminWithdrawalList"><p class="mut">Загружаю заявки…</p></div></div>';
+}
+async function loadAdminWithdrawals(){
+  const el=$("#adminWithdrawalList");if(!el)return;
+  try{
+    const d=await rubupAdminCall("list_withdrawals"),items=d.items||[];
+    el.innerHTML=items.length?items.map(x=>'<div class="ad-c"><b>'+esc(x.gift_name)+'</b><div class="mut">Игрок: '+esc(x.username)+' · '+fmt(x.gift_value)+' ⭐</div><div class="mut">'+new Date(x.created_at).toLocaleString("ru-RU")+' · '+({new:"Новая",approved:"Одобрена",rejected:"Отклонена",paid:"Выполнена"}[x.status]||x.status)+'</div>'+(x.admin_note?'<p class="mut">'+esc(x.admin_note)+'</p>':'')+(x.status==="new"?'<div class="ad-r"><button class="ad-b" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'approved\\')">Одобрить</button><button class="ad-b dg" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'rejected\\')">Отклонить и вернуть подарок</button></div>':'')+(x.status==="approved"?'<button class="ad-b" onclick="adUpdateWithdrawal(\\''+x.id+'\\',\\'paid\\')">Отметить выполненной</button>':'')+'</div>').join(""):'<p class="mut">Заявок пока нет.</p>';
+  }catch(e){el.innerHTML='<p class="mut">'+esc(e.message)+'</p>'}
+}
+async function adUpdateWithdrawal(id,status){
+  try{await rubupAdminCall("update_withdrawal",{id:id,status:status});toast(status==="rejected"?"Заявка отклонена, подарок возвращён":"Статус заявки обновлён");loadAdminWithdrawals()}catch(e){toast(e.message)}
+}
 
 function adCs(){
   return C.map(c=>{
