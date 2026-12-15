@@ -1148,6 +1148,27 @@ html[data-view="mobile"][data-plat="android"] nav button.on{color:var(--tx)!impo
 html[data-view="mobile"][data-plat="android"] nav button[data-v="cases"].free::after{top:3px!important;left:calc(50% + 12px)!important}
 html[data-view="mobile"][data-plat="android"] .big,html[data-view="mobile"][data-plat="android"] .cc button{border-radius:999px!important;font-weight:700;letter-spacing:.01em}
 </style>
+<style id="gift-icons-upgrade">
+/* Большие, чёткие изображения Telegram-подарков во всех разделах */
+.g{min-height:154px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;overflow:hidden}
+.g b{width:100%;min-height:88px;display:grid;place-items:center;font-size:58px;line-height:1.05}
+.g b .gi{display:block;width:78px;height:78px;max-width:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #0008);transform:translateZ(0)}
+.g>i{font-size:12px;line-height:1.25}
+.g>u{font-size:11px}
+.c{min-height:120px}
+.c b{width:100%;min-height:72px;display:grid;place-items:center;font-size:52px;line-height:1}
+.c b .gi{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 7px 8px #0008)}
+.resb b .gi{width:58px;height:58px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 5px 8px #0008)}
+.gi{width:44px;height:44px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 5px 7px #0007)}
+.hist .gi{width:25px;height:25px}
+.bpi .gi{width:42px;height:42px}
+@media(max-width:420px){
+ .g{min-height:142px;padding:10px 5px 12px}
+ .g b{min-height:78px;font-size:50px}
+ .g b .gi{width:68px;height:68px}
+ .c b .gi{width:56px;height:56px}
+}
+</style>
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
