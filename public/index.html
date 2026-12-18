@@ -1505,6 +1505,30 @@ main{
  .love{width:calc(100% - 20px)!important}
 }
 </style>
+<style id="rubup-reference-pc-override">
+@media(min-width:701px){
+ html[data-view="pc"] body{width:100%!important;max-width:none!important;margin:0!important;padding:0 0 32px!important}
+ html[data-view="pc"] header{padding-left:clamp(20px,4.8vw,82px)!important;padding-right:clamp(20px,4.8vw,82px)!important}
+ html[data-view="pc"] header nav{
+  position:static!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;
+  width:auto!important;max-width:none!important;transform:none!important;flex-direction:row!important;
+  justify-content:center!important;align-items:center!important;gap:5px!important;
+  padding:0!important;border:0!important;border-radius:0!important;overflow:visible!important;
+  background:transparent!important;box-shadow:none!important;
+ }
+ html[data-view="pc"] header nav button{
+  flex:0 1 auto!important;width:auto!important;height:46px!important;min-height:44px!important;
+  flex-direction:row!important;justify-content:center!important;align-items:center!important;
+  gap:8px!important;padding:0 14px!important;font-size:13px!important;
+  border-radius:13px!important;text-align:center!important;
+ }
+ html[data-view="pc"] header nav button svg{display:none!important}
+ html[data-view="pc"] header nav button::before{display:none!important}
+ html[data-view="pc"] header nav button.on{background:#303653!important;box-shadow:inset 0 0 0 1px #424b70!important;color:#fff!important}
+ html[data-view="pc"] main{width:min(1440px,calc(100% - 64px))!important;max-width:1440px!important;margin:0 auto!important;padding:0!important}
+ html[data-view="pc"] #rubup-livebar{width:min(1440px,calc(100% - 64px))!important;margin:8px auto 18px!important}
+}
+</style>
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
