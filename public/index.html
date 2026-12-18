@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>RubUP — подарки Telegram</title>
+<title>RubUP — Astragram gifts</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap">
 <!--
 RubUP UI refresh — что изменилось
@@ -1181,6 +1181,35 @@ html[data-view="mobile"][data-plat="android"] .big,html[data-view="mobile"][data
 .multi-reels .rolllane .c{background:color-mix(in srgb,var(--card2) 88%,var(--ac) 12%)}
 @media(max-width:520px){.rolllane,.rolllane .st{min-height:88px}.rolllane .c{flex-basis:72px;height:80px}.rolllane .c b{font-size:29px}.rollnum{left:5px;top:4px}}
 @media(prefers-reduced-motion:reduce){.rolllane .c{transition:none}}
+</style>
+
+<style id="astragram-skin">
+/* Astragram-inspired standalone skin. UI-only: all application logic and data stay intact. */
+:root{--bg:#090b18;--bg-out:#050610;--card:#11152a;--card2:#191f3b;--line:#293052;--tx:#f5f6ff;--mut:#929bc0;--ac:#8b7cff;--ac-t:#b8adff;--on-ac:#080817;--ok:#53e0ad;--bad:#ff6b91;--warn:#ffd36b;--navbg:rgba(12,15,34,.92);--scrim:rgba(3,4,14,.82);--grad:linear-gradient(115deg,#7164ff 0%,#a05cff 52%,#d16bff 100%);--sh-sm:0 3px 14px #0005;--sh-md:0 12px 34px #0007;--sh-lg:0 28px 80px #000b;--rad-1:12px;--rad-2:16px;--rad-3:22px;--rad-4:28px}
+html{background:radial-gradient(ellipse at 50% -12%,#29215b 0,transparent 48%),#050610}
+body{background:radial-gradient(ellipse at 8% 8%,rgba(107,83,255,.13),transparent 34%),radial-gradient(ellipse at 96% 32%,rgba(185,83,255,.09),transparent 30%),var(--bg);box-shadow:0 0 0 1px rgba(151,137,255,.12)}
+header{background:rgba(10,12,29,.84);border-bottom:1px solid rgba(151,137,255,.15);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+header::after{width:76px;height:2px;background:var(--grad);box-shadow:0 0 16px #9a7aff}
+.logo{letter-spacing:-.055em}.logo b{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#bal{background:linear-gradient(135deg,#1b2041,#141832);border-color:#3a3b70;box-shadow:inset 0 1px #ffffff12,0 5px 18px #0004}
+#gear,#adb{background:linear-gradient(145deg,#191e3b,#11152b);border-color:#343960}#adb{color:#c3b8ff;border-color:#7164c9}
+.hero{background:linear-gradient(120deg,#5b4de2 0%,#8657ee 56%,#b55de9 100%);border:1px solid #c2aaff55;box-shadow:0 16px 36px #7557e544,inset 0 1px #ffffff35}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff18,transparent 42%,#ffffff0c)}
+.cc,.g,.resb,.dep,.info,.set,.ugr,.up1,.uc,.tg,.chead,.mb,.lvc,.lvs,.lvf,.ad-c,.ad-i,.ad-k>div,.c,.mc,.tc,.cz,.win{border-color:rgba(139,124,255,.18);box-shadow:0 6px 22px #0003,inset 0 1px #ffffff08}
+.cc{background:linear-gradient(115deg,rgba(31,35,72,.96),rgba(17,21,42,.98))}.cc::before{background:linear-gradient(180deg,#9b83ff,#6a62ec)}
+.cc:hover,.g:hover,.uc:hover,.lvc:hover{border-color:#9c8cff;box-shadow:0 12px 30px #6b59d533}
+.ce,.cgrid .ce,.ci{background:radial-gradient(ellipse at 50% 70%,rgba(139,124,255,.3),transparent 72%),linear-gradient(145deg,#292957,#14172f);border-color:#7668ce55}
+.cgrid .ce::after{background:linear-gradient(115deg,transparent 35%,#ffffff18 50%,transparent 65%)}
+.big,.ub,.ad-b,.resb button,.dep .big,.fm .big,.mb .big,.buy,.lvme button.p{background:var(--grad);color:#fff;border:1px solid #ffffff24;box-shadow:0 7px 22px #795cff45,inset 0 1px #ffffff30}
+.big:hover,.ub:hover,.ad-b:hover,.buy:hover{filter:brightness(1.1);box-shadow:0 10px 28px #795cff66}
+.seg button.on,.chips button.on,.qty button.on,.ad-tabs button.on,.gb .gt button.on{background:var(--grad);color:#fff;border-color:#a99aff}
+nav{background:rgba(14,17,39,.94)!important;border-color:#514b8a!important;box-shadow:0 12px 38px #0008,0 0 28px #7564ff1c!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important}
+nav button.on{color:#c6bbff!important}
+.mb,.gb,.agb{background:linear-gradient(155deg,#1a1e40,#10142a)!important;border-color:#554b91!important;box-shadow:0 30px 90px #000c!important}
+.row input:focus,.fm input:focus,.fm select:focus,.fm textarea:focus,.uq:focus,.gb input:focus,.ad-c input:focus,.ad-c select:focus,.ad-c textarea:focus{border-color:#9b88ff;box-shadow:0 0 0 3px #8b7cff35}
+.tag{background:var(--grad);color:#fff}
+@media(hover:hover){.cc:hover,.g:hover,.uc:hover,.lvc:hover{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
