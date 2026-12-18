@@ -1263,6 +1263,248 @@ nav button.on{color:#c6bbff!important}
   .case-section-title h2{font-size:14px}
 }
 </style>
+<style id="rubup-reference-layout">
+/* Full-width desktop shell following the supplied RubUP reference */
+:root{
+ --bg:#191d30;--bg-out:#15192a;--card:#202640;--card2:#292f4d;--line:#343c5d;
+ --tx:#f4f5ff;--mut:#a3acc7;--ac:#726aff;--ac-t:#aaa4ff;--on-ac:#fff;
+ --navbg:rgba(27,31,51,.96);--grad:linear-gradient(110deg,#5c61f3,#8d5cf0);
+ --rad-1:10px;--rad-2:14px;--rad-3:18px;--rad-4:22px;
+}
+html{background:#171b2d!important}
+body{
+ width:100%!important;max-width:none!important;margin:0!important;min-height:100vh;
+ padding:0 0 32px!important;background:#191d30!important;color:var(--tx);
+ border:0!important;box-shadow:none!important;overflow-x:hidden;
+}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.7}
+#lights{display:none!important}
+header{
+ position:relative!important;top:0!important;z-index:15!important;
+ width:100%!important;min-height:76px;padding:0 clamp(20px,4.8vw,82px)!important;
+ margin:0!important;display:grid!important;
+ grid-template-columns:auto auto minmax(360px,1fr) auto!important;
+ gap:clamp(16px,2.4vw,38px)!important;align-items:center!important;
+ background:#1e2236!important;border-bottom:1px solid #343952!important;
+ box-shadow:0 5px 18px #090c1a44!important;backdrop-filter:blur(16px)!important;
+}
+header::after{display:none!important}
+.logo{white-space:nowrap;font-size:28px!important;letter-spacing:-.06em!important;color:#f5f5ff!important}
+.logo .garland{display:none!important}
+.logo b{color:#ffcb54!important;background:none!important;-webkit-text-fill-color:#ffcb54!important}
+.logo b svg{stroke:#ffca53!important}
+.logo small{display:none!important}
+header .rul-top{display:flex!important;align-items:center;gap:8px;white-space:nowrap;font-size:12px!important;font-weight:800;color:#e5e9fb}
+header .rul-top span{font-size:0!important}
+header .rul-top span::after{content:"онлайн";font-size:11px;color:#aab2cb}
+header .rul-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#21d58a;box-shadow:0 0 12px #21d58a99}
+header .rul-count{font:800 14px var(--hf)!important;color:#f1f3ff!important}
+header nav{
+ position:static!important;inset:auto!important;left:auto!important;bottom:auto!important;top:auto!important;
+ z-index:auto!important;transform:none!important;width:auto!important;max-width:none!important;
+ display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;
+ gap:5px!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:visible!important;
+}
+header nav::before{display:none!important}
+header nav button{
+ flex:0 1 auto!important;min-width:0!important;width:auto!important;height:46px!important;min-height:44px!important;
+ display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;
+ gap:8px!important;padding:0 14px!important;border-radius:13px!important;
+ color:#c2c8dc!important;font:700 13px var(--hf)!important;white-space:nowrap!important;
+ background:transparent!important;box-shadow:none!important;
+}
+header nav button svg{display:none!important}
+header nav button::before{display:none!important}
+header nav button.on{color:#fff!important;background:#303653!important;box-shadow:inset 0 0 0 1px #424b70!important}
+header .hr{display:flex!important;align-items:center!important;gap:10px!important;white-space:nowrap}
+#bal{min-height:42px!important;padding:0 13px!important;border-radius:24px!important;background:#252b47!important;border:1px solid #465071!important;color:#ffca56!important;font-size:14px!important}
+#pf{width:42px!important;height:42px!important;min-width:42px!important;border-radius:50%!important;background:linear-gradient(135deg,#ffdb8d,#f0a74c)!important;color:#29263a!important;font-weight:900!important}
+#infob{display:none!important}
+#gear,#adb{width:42px!important;height:42px!important;border-radius:50%!important;background:#171c30!important;border:1px solid #343c5c!important}
+#gear svg{width:18px!important;height:18px!important}
+#ny{display:none!important}
+#rubup-livebar{
+ position:relative!important;z-index:2!important;
+ display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;align-items:center!important;
+ gap:12px!important;width:min(1440px,calc(100% - 64px))!important;
+ margin:8px auto 18px!important;padding:2px 0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#rubup-livebar .rul-sub{display:none!important}
+#rubup-livebar .rul-feed-title{
+ grid-column:1!important;grid-row:1!important;align-self:stretch!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:42px!important;min-height:58px!important;margin:0!important;padding:8px 0!important;
+ border-radius:20px!important;background:#242a44!important;border:1px solid #424a70!important;
+ color:#fff!important;font:900 11px var(--hf)!important;letter-spacing:.08em!important;
+ writing-mode:vertical-rl!important;transform:rotate(180deg)!important;
+}
+#rubup-livebar .rul-feed-title::before{content:"LIVE";font-size:11px}
+#rubup-livebar .rul-live{display:none!important}
+#rubup-livebar #rul-wins{
+ grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;
+ mask-image:linear-gradient(90deg,transparent 0,#000 2%,#000 98%,transparent 100%)!important;
+}
+#rubup-livebar .rul-track{gap:9px!important;animation-duration:38s!important}
+#rubup-livebar .rul-win{
+ width:184px!important;min-width:184px!important;height:60px!important;padding:7px 10px!important;
+ border:1px solid #4a526e!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#353d5d,#252c47)!important;
+ box-shadow:inset 0 -2px 0 #737aff55!important;
+}
+#rubup-livebar .rul-thumb{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:10px!important;background:#1a2038!important}
+#rubup-livebar .rul-gift b{font-size:11px!important;color:#f3f5ff!important}
+#rubup-livebar .rul-gift small{font-size:10px!important;color:#bdc5de!important}
+#rubup-livebar .rul-amount{font-size:12px!important;color:#48d6a5!important}
+main{
+ position:relative!important;z-index:1!important;
+ width:min(1440px,calc(100% - 64px))!important;max-width:1440px!important;
+ margin:0 auto!important;padding:0!important;
+}
+.case-catalog-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:16px!important;margin:22px 0 10px!important;
+}
+.case-catalog-head h2{font:800 22px/1.2 var(--wf)!important;letter-spacing:-.025em!important}
+.case-catalog-head p{font-size:12px!important;color:#9da7c5!important}
+.case-catalog-head>span{color:#a7a5ff!important}
+.case-catalog-tools{
+ display:grid!important;grid-template-columns:minmax(0,1fr) 190px!important;
+ gap:10px!important;padding:10px!important;margin:0!important;
+ border:1px solid #353d5c!important;border-radius:18px!important;
+ background:#222943!important;box-shadow:0 8px 25px #0b102344!important;
+}
+.case-search,.case-sort{
+ min-height:46px!important;border:1px solid #394361!important;border-radius:12px!important;background:#2a314e!important;
+}
+.case-search input{font-size:14px!important}
+.case-sort{justify-content:space-between!important}
+.case-category-tabs{
+ display:flex!important;gap:7px!important;overflow-x:auto!important;
+ padding:10px!important;margin:0 0 20px!important;
+ border:1px solid #353d5c!important;border-top:0!important;border-radius:0 0 18px 18px!important;
+ background:#222943!important;
+}
+.case-category-tabs button{
+ min-height:36px!important;padding:0 13px!important;border:1px solid transparent!important;
+ border-radius:10px!important;background:transparent!important;color:#c3cae0!important;
+ font-size:12px!important;
+}
+.case-category-tabs button.on{background:#3a4264!important;border:1px solid #5b6694!important;color:#fff!important;box-shadow:none!important}
+.case-category-tabs button span{background:#ffffff12!important}
+.case-catalog-sections{display:grid!important;gap:27px!important}
+.case-section-heading{margin:8px 0 12px!important}
+.case-section-title{gap:10px!important}
+.case-section-title h2{font-size:19px!important;letter-spacing:.02em!important}
+.case-section-title p{font-size:11px!important}
+.case-section-spark{font-size:12px!important}
+.case-section-count{background:#252c47!important;border-color:#404968!important;color:#aeb8d4!important}
+.case-card-section .cgrid{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:14px!important;margin:0!important;
+}
+.case-card-section .cc{
+ min-width:0!important;min-height:272px!important;display:flex!important;
+ flex-direction:column!important;align-items:stretch!important;gap:10px!important;
+ margin:0!important;padding:10px!important;border:1px solid #303853!important;
+ border-radius:20px!important;
+ background:linear-gradient(155deg,#252d4a,#1b2138 74%)!important;
+ box-shadow:0 9px 24px #080c1a55,inset 0 1px #ffffff0c!important;
+}
+.case-card-section .cc::before{display:none!important}
+.case-card-section .cc:hover{transform:translateY(-4px)!important;border-color:#6974ad!important;box-shadow:0 16px 30px #090d205e!important}
+.case-card-section .cc .ce{
+ width:100%!important;height:180px!important;min-height:180px!important;flex:none!important;
+ display:grid!important;place-items:center!important;overflow:hidden!important;
+ border-radius:15px!important;border:1px solid #485477!important;
+ background:radial-gradient(ellipse at 50% 68%,color-mix(in srgb,var(--a) 36%,transparent),transparent 68%),linear-gradient(145deg,#303857,#1a2039)!important;
+ box-shadow:inset 0 0 32px #8f9aff12,0 6px 16px #0b102744!important;
+}
+.case-card-section .cc .ce svg.ic3{width:154px!important;height:154px!important;max-width:95%!important;filter:drop-shadow(0 10px 12px #090d1caa)!important}
+.case-card-section .cc b{display:block;color:#f5f6ff!important;font:800 13px/1.25 var(--hf)!important;letter-spacing:0!important}
+.case-card-section .case-card-copy{min-height:34px!important}
+.case-card-section .cc .mut{margin-top:4px!important;color:#9ea9c8!important;font-size:10px!important;line-height:1.3!important}
+.case-card-section .cc .tag{
+ width:100%!important;min-height:36px!important;margin:0!important;padding:0 10px!important;
+ display:grid!important;place-items:center!important;border-radius:11px!important;
+ background:linear-gradient(100deg,#fbd36b,#f4a93f)!important;color:#34243a!important;
+ box-shadow:0 5px 13px #d6943333!important;font:900 12px var(--hf)!important;
+}
+.free-feature{display:flex;flex-direction:column;align-items:center;margin:15px auto 25px}
+.free-feature-title{
+ display:flex;align-items:center;justify-content:center;gap:12px!important;
+ margin:0 0 12px!important;font:900 24px/1.2 var(--wf)!important;letter-spacing:.01em!important;
+}
+.free-feature-title i{font-style:normal;color:#f4c759;font-size:15px}
+.hero.free-case-card{
+ width:250px!important;min-height:0!important;height:auto!important;margin:0!important;padding:12px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;border-radius:22px!important;border:1px solid #393d5d!important;
+ background:linear-gradient(160deg,#2c2d4d,#1c2039 78%)!important;
+ box-shadow:0 13px 30px #060a1b77,inset 0 1px #ffffff1b!important;color:#f5f6ff!important;
+}
+.hero.free-case-card::before{display:none!important}
+.hero.free-case-card .he{
+ position:relative!important;right:auto!important;bottom:auto!important;order:0!important;
+ display:grid!important;place-items:center!important;width:216px!important;height:216px!important;
+ margin:0!important;font-size:180px!important;transform:none!important;filter:drop-shadow(0 13px 15px #090c1c99)!important;
+}
+.hero.free-case-card .he svg{width:100%!important;height:100%!important}
+.hero.free-case-card .free-case-copy{max-width:100%!important;text-align:center!important}
+.hero.free-case-card .free-case-copy small{margin-bottom:5px!important;background:transparent!important;color:#aeb7d5!important;font-size:10px!important}
+.hero.free-case-card .free-case-copy b{margin:0 0 4px!important;color:#fff!important;font:800 14px var(--hf)!important}
+.hero.free-case-card .free-case-copy span{font-size:11px!important;color:#b9c3df!important}
+.advb{max-width:720px!important;margin:0 auto 24px!important}
+.love{position:relative;z-index:1;max-width:1440px!important;margin:28px auto!important}
+@media(min-width:1450px){
+ main,#rubup-livebar{width:min(1440px,calc(100% - 96px))!important}
+}
+@media(max-width:1120px) and (min-width:701px){
+ header{grid-template-columns:auto auto minmax(0,1fr)!important;gap:12px!important;padding:0 18px!important}
+ header .hr{grid-column:3;grid-row:1;justify-self:end}
+ header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start!important;padding-bottom:8px!important;overflow-x:auto!important}
+ header{min-height:108px!important;padding-top:8px!important}
+ main,#rubup-livebar{width:calc(100% - 36px)!important}
+ .case-card-section .cgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+ header{
+  min-height:62px!important;display:flex!important;justify-content:space-between!important;
+  gap:10px!important;padding:8px 12px!important;
+ }
+ header .logo{font-size:23px!important}
+ header .rul-top{margin-left:auto!important;font-size:10px!important}
+ header .rul-count{font-size:11px!important}
+ header nav{display:none!important}
+ header .hr{gap:5px!important}
+ #bal{min-height:36px!important;font-size:11px!important;padding:0 9px!important}
+ #pf,#gear{width:36px!important;height:36px!important;min-width:36px!important}
+ #rubup-livebar{width:calc(100% - 20px)!important;grid-template-columns:34px minmax(0,1fr)!important;margin:8px auto 13px!important;gap:7px!important}
+ #rubup-livebar .rul-feed-title{width:32px!important;min-height:50px!important}
+ #rubup-livebar .rul-win{width:155px!important;min-width:155px!important;height:52px!important;padding:5px 7px!important}
+ #rubup-livebar .rul-thumb{width:34px!important;height:34px!important;flex-basis:34px!important}
+ main{width:calc(100% - 20px)!important}
+ .case-catalog-head{margin:18px 0 9px!important}
+ .case-catalog-head h2{font-size:19px!important}
+ .case-catalog-tools{grid-template-columns:1fr!important;padding:8px!important}
+ .case-sort{min-height:42px!important}
+ .case-category-tabs{padding:8px!important;margin-bottom:16px!important}
+ .case-category-tabs button{min-height:35px!important;padding:0 10px!important;font-size:11px!important}
+ .case-section-title h2{font-size:15px!important}
+ .case-card-section .cgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .case-card-section .cc{min-height:212px!important;padding:8px!important;gap:8px!important;border-radius:15px!important}
+ .case-card-section .cc .ce{height:128px!important;min-height:128px!important}
+ .case-card-section .cc .ce svg.ic3{width:112px!important;height:112px!important}
+ .case-card-section .cc b{font-size:11px!important}
+ .free-feature{margin:12px auto 20px!important}
+ .free-feature-title{font-size:19px!important}
+ .hero.free-case-card{width:220px!important}
+ .hero.free-case-card .he{width:184px!important;height:184px!important}
+ .love{width:calc(100% - 20px)!important}
+}
+</style>
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
@@ -1275,19 +1517,19 @@ nav button.on{color:#c6bbff!important}
 <div id="gavwrap"><p class="mut" style="text-align:left;margin:8px 0">Выбери аватарку</p><div class="gav" id="gav" role="radiogroup" aria-label="Аватарка"></div></div>
 <p class="mut" style="margin:8px 0">Email не нужен. Если забудешь пароль, восстановить его будет нельзя.</p><p class="ge" id="ge" role="alert"></p><button class="big" id="gbtn" onclick="gSubmit()">Создать аккаунт</button>
 <button class="gskip" type="button" onclick="gSkip()">Продолжить как гость</button></div></div>
-<header><div class="logo"><svg class="garland" viewBox="0 0 112 24" aria-hidden="true"><defs><radialGradient id="gbr" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb1b1"/><stop offset=".5" stop-color="#ff3b3b"/><stop offset="1" stop-color="#801e1e"/></radialGradient><radialGradient id="ggr"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient><radialGradient id="gby" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#80641d"/></radialGradient><radialGradient id="ggy"><stop offset="0" stop-color="#ffc83a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc83a" stop-opacity="0"/></radialGradient><radialGradient id="gbg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b2eeca"/><stop offset=".5" stop-color="#3fd47a"/><stop offset="1" stop-color="#206a3d"/></radialGradient><radialGradient id="ggg"><stop offset="0" stop-color="#3fd47a" stop-opacity=".55"/><stop offset="1" stop-color="#3fd47a" stop-opacity="0"/></radialGradient><radialGradient id="gbb" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b0dcff"/><stop offset=".5" stop-color="#3aa8ff"/><stop offset="1" stop-color="#1d5480"/></radialGradient><radialGradient id="ggb"><stop offset="0" stop-color="#3aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#3aa8ff" stop-opacity="0"/></radialGradient></defs><path d="M0 3Q14 14 28 5Q42 14 56 5Q70 14 84 5Q98 14 112 4" fill="none" stroke="#454545" stroke-width="1.2"/><circle class="gl" cx="14" cy="14.5" r="8" fill="url(#ggr)" style="animation-delay:-0.00s"/><rect x="12.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="14" cy="14.5" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="13.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="28" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-0.37s"/><rect x="26.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="28" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="27.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="42" cy="14.8" r="8" fill="url(#ggg)" style="animation-delay:-0.74s"/><rect x="40.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="42" cy="14.8" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="41.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="56" cy="10" r="8" fill="url(#ggb)" style="animation-delay:-1.11s"/><rect x="54.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="56" cy="10" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="55.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="70" cy="14.8" r="8" fill="url(#ggr)" style="animation-delay:-1.48s"/><rect x="68.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="70" cy="14.8" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="69.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="84" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-1.85s"/><rect x="82.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="84" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="83.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="98" cy="14.5" r="8" fill="url(#ggg)" style="animation-delay:-2.22s"/><rect x="96.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="98" cy="14.5" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="97.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="111" cy="9" r="8" fill="url(#ggb)" style="animation-delay:-0.19s"/><rect x="109.7" y="3.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="111" cy="9" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="110.3" cy="8" rx=".6" ry=".9" fill="#fff" opacity=".7"/></svg>Rub<b>UP<svg viewBox="0 0 70 18" aria-hidden="true"><path d="M3 13C20 19 46 15 64 5"/><path d="M53 3l12 2-4 11"/></svg><svg class="snowman" viewBox="0 0 32 42" aria-hidden="true"><defs><radialGradient id="sg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e3ebf4"/><stop offset="1" stop-color="#9fb0c6"/></radialGradient><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset=".5" stop-color="#101216"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#f29a3a"/><stop offset="1" stop-color="#b8501a"/></linearGradient></defs><ellipse cx="16" cy="40.8" rx="10" ry="1.3" fill="#000" opacity=".45"/><circle cx="16" cy="32.5" r="8.5" fill="url(#sg)"/><circle cx="16" cy="21" r="6.6" fill="url(#sg)"/><circle cx="16" cy="11.6" r="5.1" fill="url(#sg)"/><g stroke="#4a3320" stroke-width="1" stroke-linecap="round" fill="none"><path d="M10 20.5L3.5 16.5M3.5 16.5L2.4 13.8M5.4 17.6L3.4 18.8"/><path d="M22 20.5L28.5 16.5M28.5 16.5L29.6 13.8M26.6 17.6L28.6 18.8"/></g><ellipse cx="16" cy="7.6" rx="6.8" ry="1.5" fill="#0c0d10"/><rect x="11" y="1.4" width="10" height="6.3" rx=".9" fill="url(#hg)"/><rect x="11" y="5.5" width="10" height="1.3" fill="#5a1a22"/><ellipse cx="16" cy="16.6" rx="6.4" ry="1.9" fill="#8e1f2b"/><path d="M19.6 17.4h2.8l.3 5.6a1 1 0 0 1-1 1h-.8a1 1 0 0 1-1-1z" fill="#7a1824"/><circle cx="14.2" cy="10.6" r=".65" fill="#0a0a0a"/><circle cx="17.8" cy="10.6" r=".65" fill="#0a0a0a"/><path d="M16 11.9l4.6 1-4.6.9z" fill="url(#cg)"/><g fill="#0a0a0a"><circle cx="13.6" cy="14" r=".35"/><circle cx="14.8" cy="14.5" r=".35"/><circle cx="16" cy="14.7" r=".35"/><circle cx="17.2" cy="14.5" r=".35"/><circle cx="18.4" cy="14" r=".35"/><circle cx="16" cy="19.8" r=".75"/><circle cx="16" cy="22.8" r=".75"/><circle cx="16" cy="29" r=".75"/></g></svg></b><small>демо, валюта виртуальная</small></div><div class="hr"><button id="adb" onclick="go('admin')" style="display:none" aria-label="Админ-панель"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></button><div id="bal"></div><button id="pf" onclick="go('settings')" aria-label="Профиль"></button><button id="infob" onclick="go('info')" aria-label="Инфо о RubUP" title="Инфо о RubUP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></svg></button><button id="gear" onclick="go('settings')" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button></div></header>
-<div class="ny" id="ny"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2l-6 8h3l-5 7h5l-2 4h10l-2-4h5l-5-7h3z' fill='#2f8f5b'/><rect x='10.5' y='19' width='3' height='3' fill='#7a4b1e'/><circle cx='9' cy='12' r='1.1' fill='#c12a39'/><circle cx='14.5' cy='15' r='1.1' fill='#f2c14e'/><path d='M12 1l.7 1.5 1.6.2-1.2 1.1.3 1.6L12 4.6 10.6 5.4l.3-1.6L9.700 2.700l1.600-.2z' fill='#f6d36b'/></svg><span id="nyt"></span></div>
-<div id="rubup-livebar" aria-live="polite"><div class="rul-top"><i class="rul-dot"></i><span>Сейчас на сайте</span><strong class="rul-count" id="rul-online">—</strong></div><div class="rul-sub">Посетителей онлайн</div><div class="rul-feed-title">Последние выигрыши <span class="rul-live">● LIVE</span></div><div id="rul-wins"><div class="rul-empty">Загружаем ленту…</div></div></div>
-<main id="main"></main>
-<footer class="love">RubUP · сделано с любовью · <a href="#" onclick="go('info');return false" style="color:var(--lk)">Инфо о RubUP</a></footer>
-<nav>
+<header><div class="logo"><svg class="garland" viewBox="0 0 112 24" aria-hidden="true"><defs><radialGradient id="gbr" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffb1b1"/><stop offset=".5" stop-color="#ff3b3b"/><stop offset="1" stop-color="#801e1e"/></radialGradient><radialGradient id="ggr"><stop offset="0" stop-color="#ff3b3b" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></radialGradient><radialGradient id="gby" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffe9b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#80641d"/></radialGradient><radialGradient id="ggy"><stop offset="0" stop-color="#ffc83a" stop-opacity=".55"/><stop offset="1" stop-color="#ffc83a" stop-opacity="0"/></radialGradient><radialGradient id="gbg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b2eeca"/><stop offset=".5" stop-color="#3fd47a"/><stop offset="1" stop-color="#206a3d"/></radialGradient><radialGradient id="ggg"><stop offset="0" stop-color="#3fd47a" stop-opacity=".55"/><stop offset="1" stop-color="#3fd47a" stop-opacity="0"/></radialGradient><radialGradient id="gbb" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b0dcff"/><stop offset=".5" stop-color="#3aa8ff"/><stop offset="1" stop-color="#1d5480"/></radialGradient><radialGradient id="ggb"><stop offset="0" stop-color="#3aa8ff" stop-opacity=".55"/><stop offset="1" stop-color="#3aa8ff" stop-opacity="0"/></radialGradient></defs><path d="M0 3Q14 14 28 5Q42 14 56 5Q70 14 84 5Q98 14 112 4" fill="none" stroke="#454545" stroke-width="1.2"/><circle class="gl" cx="14" cy="14.5" r="8" fill="url(#ggr)" style="animation-delay:-0.00s"/><rect x="12.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="14" cy="14.5" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="13.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="28" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-0.37s"/><rect x="26.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="28" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="27.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="42" cy="14.8" r="8" fill="url(#ggg)" style="animation-delay:-0.74s"/><rect x="40.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="42" cy="14.8" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="41.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="56" cy="10" r="8" fill="url(#ggb)" style="animation-delay:-1.11s"/><rect x="54.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="56" cy="10" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="55.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="70" cy="14.8" r="8" fill="url(#ggr)" style="animation-delay:-1.48s"/><rect x="68.7" y="9.200000000000001" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="70" cy="14.8" rx="2.2" ry="3" fill="url(#gbr)"/><ellipse cx="69.3" cy="13.8" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="84" cy="10" r="8" fill="url(#ggy)" style="animation-delay:-1.85s"/><rect x="82.7" y="4.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="84" cy="10" rx="2.2" ry="3" fill="url(#gby)"/><ellipse cx="83.3" cy="9" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="98" cy="14.5" r="8" fill="url(#ggg)" style="animation-delay:-2.22s"/><rect x="96.7" y="8.9" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="98" cy="14.5" rx="2.2" ry="3" fill="url(#gbg)"/><ellipse cx="97.3" cy="13.5" rx=".6" ry=".9" fill="#fff" opacity=".7"/><circle class="gl" cx="111" cy="9" r="8" fill="url(#ggb)" style="animation-delay:-0.19s"/><rect x="109.7" y="3.4" width="2.6" height="3" rx=".6" fill="#2b2b2b"/><ellipse cx="111" cy="9" rx="2.2" ry="3" fill="url(#gbb)"/><ellipse cx="110.3" cy="8" rx=".6" ry=".9" fill="#fff" opacity=".7"/></svg>Rub<b>UP<svg viewBox="0 0 70 18" aria-hidden="true"><path d="M3 13C20 19 46 15 64 5"/><path d="M53 3l12 2-4 11"/></svg><svg class="snowman" viewBox="0 0 32 42" aria-hidden="true"><defs><radialGradient id="sg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e3ebf4"/><stop offset="1" stop-color="#9fb0c6"/></radialGradient><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#2a2d33"/><stop offset=".5" stop-color="#101216"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#f29a3a"/><stop offset="1" stop-color="#b8501a"/></linearGradient></defs><ellipse cx="16" cy="40.8" rx="10" ry="1.3" fill="#000" opacity=".45"/><circle cx="16" cy="32.5" r="8.5" fill="url(#sg)"/><circle cx="16" cy="21" r="6.6" fill="url(#sg)"/><circle cx="16" cy="11.6" r="5.1" fill="url(#sg)"/><g stroke="#4a3320" stroke-width="1" stroke-linecap="round" fill="none"><path d="M10 20.5L3.5 16.5M3.5 16.5L2.4 13.8M5.4 17.6L3.4 18.8"/><path d="M22 20.5L28.5 16.5M28.5 16.5L29.6 13.8M26.6 17.6L28.6 18.8"/></g><ellipse cx="16" cy="7.6" rx="6.8" ry="1.5" fill="#0c0d10"/><rect x="11" y="1.4" width="10" height="6.3" rx=".9" fill="url(#hg)"/><rect x="11" y="5.5" width="10" height="1.3" fill="#5a1a22"/><ellipse cx="16" cy="16.6" rx="6.4" ry="1.9" fill="#8e1f2b"/><path d="M19.6 17.4h2.8l.3 5.6a1 1 0 0 1-1 1h-.8a1 1 0 0 1-1-1z" fill="#7a1824"/><circle cx="14.2" cy="10.6" r=".65" fill="#0a0a0a"/><circle cx="17.8" cy="10.6" r=".65" fill="#0a0a0a"/><path d="M16 11.9l4.6 1-4.6.9z" fill="url(#cg)"/><g fill="#0a0a0a"><circle cx="13.6" cy="14" r=".35"/><circle cx="14.8" cy="14.5" r=".35"/><circle cx="16" cy="14.7" r=".35"/><circle cx="17.2" cy="14.5" r=".35"/><circle cx="18.4" cy="14" r=".35"/><circle cx="16" cy="19.8" r=".75"/><circle cx="16" cy="22.8" r=".75"/><circle cx="16" cy="29" r=".75"/></g></svg></b><small>демо, валюта виртуальная</small></div><div class="rul-top"><i class="rul-dot"></i><span>Сейчас на сайте</span><strong class="rul-count" id="rul-online">—</strong></div><nav>
 <button data-v="cases" onclick="go('cases')"><svg viewBox="0 0 24 24"><rect class="f" x="3.5" y="10" width="17" height="11" rx="2"/><path class="f" d="M2.5 7a1.5 1.5 0 0 1 1.5-1.5h16A1.5 1.5 0 0 1 21.5 7v3h-19z"/><path d="M12 5.5V21M12 5.5C11 2.5 7 2.5 7 4.5s3.5 1 5 1zm0 0c1-3 5-3 5-1s-3.5 1-5 1z"/></svg>Кейсы</button>
 <button data-v="games" onclick="go('games')"><svg viewBox="0 0 24 24"><path class="f" d="M7 7h10a5 5 0 0 1 5 5v1.2a3.8 3.8 0 0 1-6.9 2.2L14.4 14h-4.8l-.7 1.4A3.8 3.8 0 0 1 2 13.2V12a5 5 0 0 1 5-5z"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r=".8"/><circle cx="18" cy="13" r=".8"/></svg>Игры</button>
 <button data-v="promo" onclick="go('promo')"><svg viewBox="0 0 24 24"><path class="f" d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z"/><path d="M14.5 6.5v2M14.5 11v2M14.5 15.5v2"/></svg>Промокоды</button>
 <button data-v="shop" onclick="go('shop')"><svg viewBox="0 0 24 24"><path class="f" d="M5.2 8h13.6l1 12a1 1 0 0 1-1 1.1H5.2a1 1 0 0 1-1-1.1z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8M9 12.5a3 3 0 0 0 6 0"/></svg>Магазин</button>
 <button data-v="inv" onclick="go('inv')"><svg viewBox="0 0 24 24"><path class="f" d="M4 8.5L6 4h12l2 4.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 8.5h16M10 12.5h4"/></svg>Инвентарь</button>
 <button data-v="report" onclick="go('report')"><svg viewBox="0 0 24 24"><path class="f" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4.5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M12 7.8v4M12 14.3v.01"/></svg>Жалоба</button>
-</nav>
+</nav><div class="hr"><button id="adb" onclick="go('admin')" style="display:none" aria-label="Админ-панель"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></button><div id="bal"></div><button id="pf" onclick="go('settings')" aria-label="Профиль"></button><button id="infob" onclick="go('info')" aria-label="Инфо о RubUP" title="Инфо о RubUP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.01"/></svg></button><button id="gear" onclick="go('settings')" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button></div></header>
+<div class="ny" id="ny"><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 2l-6 8h3l-5 7h5l-2 4h10l-2-4h5l-5-7h3z' fill='#2f8f5b'/><rect x='10.5' y='19' width='3' height='3' fill='#7a4b1e'/><circle cx='9' cy='12' r='1.1' fill='#c12a39'/><circle cx='14.5' cy='15' r='1.1' fill='#f2c14e'/><path d='M12 1l.7 1.5 1.6.2-1.2 1.1.3 1.6L12 4.6 10.6 5.4l.3-1.6L9.700 2.700l1.600-.2z' fill='#f6d36b'/></svg><span id="nyt"></span></div>
+<div id="rubup-livebar" aria-live="polite"><div class="rul-sub">Посетителей онлайн</div><div class="rul-feed-title">Последние выигрыши <span class="rul-live">● LIVE</span></div><div id="rul-wins"><div class="rul-empty">Загружаем ленту…</div></div></div>
+<main id="main"></main>
+<footer class="love">RubUP · сделано с любовью · <a href="#" onclick="go('info');return false" style="color:var(--lk)">Инфо о RubUP</a></footer>
+
 <div id="t"></div>
 <div id="md" class="s" role="dialog" aria-modal="true" aria-labelledby="mdt"><div class="mb"><span class="adbd">РЕКЛАМА</span><div class="adlogo">📣</div><h3>SkillDROP — канал с халявой</h3><p>Свежие промокоды, розыгрыши подарков и показ выигрышей админам. Подпишись, чтобы не пропустить новые коды.</p><p class="adn">Выиграл подарок? Сделай скриншот и покажи его в канале.</p><a class="tg" href="https://t.me/SkillDROP" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 12-9"/></svg></span>Подписаться: t.me/SkillDROP</a><button class="big" onclick="document.getElementById('md').classList.remove('s')">Закрыть и играть</button></div></div>
 <script>
@@ -1486,7 +1728,7 @@ function casesV(){
   const cats=CASE_GROUPS.map(g=>({...g,cases:C.filter(c=>g.ids.includes(c.id))}));
   const totalCases=cats.reduce((n,g)=>n+g.cases.length,0);
   const selected=cfl==="all"?cats:cats.filter(g=>g.id===cfl);
-  const sections=selected.map(g=>{
+  const sections=selected.filter(g=>g.id!=="free").map(g=>{
     let list=g.cases.filter(c=>!query||(c.n+" "+(c.desc||"")).toLocaleLowerCase("ru-RU").includes(query));
     if(caseSort==="cheap")list.sort((x,y)=>x.cost-y.cost);
     if(caseSort==="expensive")list.sort((x,y)=>y.cost-x.cost);
@@ -1496,12 +1738,12 @@ function casesV(){
   }).join("");
   const q=caseCatalogEsc(caseQuery);
   const categoryTabs='<button class="'+(cfl==="all"?"on":"")+'" onclick="setCf(\'all\')">Все <span>'+totalCases+'</span></button>'+cats.map(g=>'<button class="'+(cfl===g.id?"on":"")+'" onclick="setCf(\''+g.id+'\')">'+g.label+' <span>'+g.cases.length+'</span></button>').join("");
-  return '<div class="hero" onclick="go(\'case:daily\')"><div style="position:relative;z-index:1"><small>КЕЙС ДНЯ</small><b>Бесплатный подарок<br>каждый день</b><span>' +(dOk()?"Можно открыть сейчас":"Новый через "+left())+'</span></div><div class="he">'+IC3.rubup+'</div></div>'
+  return '<section class="free-feature"><h2 class="free-feature-title"><i>◆</i> БЕСПЛАТНО <i>◆</i></h2><div class="hero free-case-card" onclick="go(\'case:daily\')"><div class="he">'+IC3.daily+'</div><div class="free-case-copy"><small>ЕЖЕДНЕВНЫЙ КЕЙС</small><b>Подарок каждый день</b><span>' +(dOk()?"Можно открыть сейчас":"Новый через "+left())+'</span></div></div></section>'
   +'<div class="advb" onclick="go(\'advent\')"><div class="adt"><small>АДВЕНТ-КАЛЕНДАРЬ</small><b>24 дверцы с подарками</b><div class="bar"><i style="width:'+(ad/24*100)+'%"></i></div><span>Открыто '+ad+' из 24</span></div><div class="adi">🎄</div></div>'
   +bpBan()+TG
   +'<div class="case-catalog-head"><div><h2>Каталог кейсов <span class="cnt">'+totalCases+'</span></h2><p>Все кейсы разложены по темам и уровням</p></div><span id="case-results-count">'+totalCases+' кейсов</span></div>'
   +'<div class="case-catalog-tools"><label class="case-search"><span aria-hidden="true">⌕</span><input id="case-catalog-search" type="search" value="'+q+'" placeholder="Кейс, тема или подарок" autocomplete="off" oninput="filterCaseCards(this.value)"></label><label class="case-sort"><span>Сортировка</span><select onchange="setCaseSort(this.value)"><option value="default" '+(caseSort==="default"?"selected":"") +'>По умолчанию</option><option value="cheap" '+(caseSort==="cheap"?"selected":"") +'>Сначала дешевле</option><option value="expensive" '+(caseSort==="expensive"?"selected":"") +'>Сначала дороже</option></select></label></div>'
-  +'<div class="case-category-tabs">'+categoryTabs+'</div><div class="case-catalog-sections">'+sections+'</div><div id="case-no-results" class="'+(sections?"case-hidden":"")+'">По этому запросу кейсов не найдено.</div>'
+  +'<div class="case-category-tabs">'+categoryTabs+'</div><div class="case-catalog-sections">'+sections+'</div><div id="case-no-results" class="'+(sections||cfl==="free"?"case-hidden":"")+'">По этому запросу кейсов не найдено.</div>'
   +'<p class="note">Звёзды и подарки в игре виртуальные. Условия получения призов смотри в канале.</p>';
 }
 /* ===== Адвент-календарь ===== */
