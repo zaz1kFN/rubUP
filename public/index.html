@@ -1789,6 +1789,8 @@ function casesV(){
   const cats=CASE_GROUPS.map(g=>({...g,cases:C.filter(c=>g.ids.includes(c.id))}));
   const totalCases=cats.reduce((n,g)=>n+g.cases.length,0);
   const selected=cfl==="all"?cats:cats.filter(g=>g.id===cfl);
+  const showFree=(cfl==="all"||cfl==="free")&&(!query||"ежедневный кейс подарок каждый день daily".includes(query));
+  const visibleCount=selected.reduce((n,g)=>n+g.cases.filter(c=>!query||(c.n+" "+(c.desc||"")).toLocaleLowerCase("ru-RU").includes(query)).length,0);
   const sections=selected.filter(g=>g.id!=="free").map(g=>{
     let list=g.cases.filter(c=>!query||(c.n+" "+(c.desc||"")).toLocaleLowerCase("ru-RU").includes(query));
     if(caseSort==="cheap")list.sort((x,y)=>x.cost-y.cost);
@@ -1800,10 +1802,10 @@ function casesV(){
   const q=caseCatalogEsc(caseQuery);
   const categoryTabs='<button class="'+(cfl==="all"?"on":"")+'" onclick="setCf(\'all\')">Все <span>'+totalCases+'</span></button>'+cats.map(g=>'<button class="'+(cfl===g.id?"on":"")+'" onclick="setCf(\''+g.id+'\')">'+g.label+' <span>'+g.cases.length+'</span></button>').join("");
   return '<div class="case-catalog-panel">'
-  +'<div class="case-catalog-head"><div><h2>Подарки и кейсы</h2><p>Выбирай коллекцию, тему или стоимость</p></div><span id="case-results-count">'+totalCases+' кейсов</span></div>'
+  +'<div class="case-catalog-head"><div><h2>Подарки и кейсы</h2><p>Выбирай коллекцию, тему или стоимость</p></div><span id="case-results-count">'+visibleCount+' кейсов</span></div>'
   +'<div class="case-catalog-tools"><label class="case-search"><span aria-hidden="true">⌕</span><input id="case-catalog-search" type="search" value="'+q+'" placeholder="Кейс, тема или подарок" autocomplete="off" oninput="filterCaseCards(this.value)"></label><label class="case-sort"><span>Сортировка</span><select onchange="setCaseSort(this.value)"><option value="default" '+(caseSort==="default"?"selected":"") +'>По умолчанию</option><option value="cheap" '+(caseSort==="cheap"?"selected":"") +'>Сначала дешевле</option><option value="expensive" '+(caseSort==="expensive"?"selected":"") +'>Сначала дороже</option></select></label></div>'
   +'<div class="case-category-tabs">'+categoryTabs+'</div></div>'
-  +'<section class="free-feature"><h2 class="free-feature-title"><i>◆</i> БЕСПЛАТНО <i>◆</i></h2><div class="hero free-case-card" onclick="go(\'case:daily\')"><div class="he">'+IC3.daily+'</div><div class="free-case-copy"><small>ЕЖЕДНЕВНЫЙ КЕЙС</small><b>Подарок каждый день</b><span>' +(dOk()?"Можно открыть сейчас":"Новый через "+left())+'</span></div></div></section>'
+  +'<section class="free-feature'+((cfl==="all"||cfl==="free")?"":" case-hidden")+(showFree?"":" case-hidden")+'"><h2 class="free-feature-title"><i>◆</i> БЕСПЛАТНО <i>◆</i></h2><div class="hero free-case-card" onclick="go(\'case:daily\')"><div class="he">'+IC3.daily+'</div><div class="free-case-copy"><small>ЕЖЕДНЕВНЫЙ КЕЙС</small><b>Подарок каждый день</b><span>' +(dOk()?"Можно открыть сейчас":"Новый через "+left())+'</span></div></div></section>'
   +'<div class="case-catalog-sections">'+sections+'</div>'
   +'<div class="case-catalog-extras"><div class="advb" onclick="go(\'advent\')"><div class="adt"><small>АДВЕНТ-КАЛЕНДАРЬ</small><b>24 дверцы с подарками</b><div class="bar"><i style="width:'+(ad/24*100)+'%"></i></div><span>Открыто '+ad+' из 24</span></div><div class="adi">🎄</div></div>'+bpBan()+TG+'</div>'
   +'<div id="case-no-results" class="'+(sections||cfl==="free"?"case-hidden":"")+'">По этому запросу кейсов не найдено.</div>'
