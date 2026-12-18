@@ -1211,6 +1211,58 @@ nav button.on{color:#c6bbff!important}
 @media(hover:hover){.cc:hover,.g:hover,.uc:hover,.lvc:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<style id="case-catalog-layout">
+/* Каталог: тематические разделы и горизонтальные фильтры */
+.case-catalog-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:26px 0 14px}
+.case-catalog-head h2{margin:0;font:800 clamp(20px,2.4vw,27px)/1.2 var(--wf);letter-spacing:-.025em}
+.case-catalog-head p{margin:6px 0 0;color:var(--mut);font-size:12px}
+.case-catalog-head>span{color:var(--ac-t);font-weight:800;font-size:12px;white-space:nowrap}
+.case-catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:12px}
+.case-search{min-width:0;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 15px;border:1px solid var(--line);border-radius:14px;background:var(--card2);color:var(--mut)}
+.case-search>span{font-size:25px;line-height:1}
+.case-search input{width:100%;min-width:0;min-height:44px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--tx);font:600 14px var(--hf)}
+.case-search input::placeholder{color:var(--mut)}
+.case-sort{display:flex;align-items:center;gap:9px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card2);font-size:11px;color:var(--mut)}
+.case-sort select{max-width:160px;min-height:44px;border:0;background:transparent;color:var(--tx);font:700 12px var(--hf);outline:0}
+.case-category-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 0 14px;scrollbar-width:thin}
+.case-category-tabs button{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--mut);font:700 12px var(--hf);white-space:nowrap;transition:background .16s,border-color .16s,transform .16s}
+.case-category-tabs button span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:7px;background:#ffffff0d;color:inherit;font-size:10px}
+.case-category-tabs button.on{background:var(--grad);color:#fff;border-color:#a99aff;box-shadow:0 6px 18px #745bff35}
+.case-catalog-sections{display:grid;gap:27px}
+.case-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.case-section-title{display:flex;align-items:center;gap:11px;min-width:0}
+.case-section-spark{color:var(--case-accent);font-size:13px;text-shadow:0 0 12px var(--case-accent)}
+.case-section-title h2{margin:0;font:800 17px/1.2 var(--wf);letter-spacing:.045em}
+.case-section-title p{margin:4px 0 0;color:var(--mut);font-size:11px}
+.case-section-count{flex:0 0 auto;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-size:10px;font-weight:800}
+.case-section .cgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0}
+.case-section .cc{min-width:0;min-height:238px;gap:10px;padding:10px;border-radius:18px}
+.case-section .cc .ce{height:142px;min-height:142px}
+.case-card-copy{min-width:0;min-height:42px}
+.case-section .cc b{display:block;overflow-wrap:anywhere;font-size:12px}
+.case-section .cc .mut{font-size:10px;line-height:1.35}
+.case-section .cc .tag{min-height:34px;margin-top:auto;border-radius:10px;font-size:11px}
+.case-hidden{display:none!important}
+#case-no-results{text-align:center;padding:36px 16px;border:1px dashed var(--line);border-radius:16px;color:var(--mut)}
+@media(min-width:700px){
+  body{width:100%;max-width:1600px}
+  html[data-view="pc"] main{max-width:1440px!important;padding-left:34px!important;padding-right:34px!important}
+  header{padding-left:clamp(22px,4vw,64px)!important;padding-right:clamp(22px,4vw,64px)!important}
+  .case-section .cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1120px){.case-section .cgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:699px){
+  .case-catalog-head{margin-top:22px}
+  .case-catalog-tools{grid-template-columns:1fr}
+  .case-sort{min-height:44px;justify-content:space-between}
+  .case-section .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .case-section .cc{min-height:212px;padding:8px;gap:8px;border-radius:15px}
+  .case-section .cc .ce{height:116px;min-height:116px}
+  .case-section .cc .tag{font-size:10px;padding-left:5px;padding-right:5px}
+  .case-section-heading{align-items:flex-start}
+  .case-section-title h2{font-size:14px}
+}
+</style>
 </head>
 <body>
 <div id="lights" aria-hidden="true"></div>
@@ -1397,15 +1449,61 @@ function render(){
   const V={info:infoV,admin:adminV,settings:settingsV,cases:casesV,advent:advV,bp:bpV,promo:promoV,auto:autoV,report:reportV,up:upV,shop:shopV,inv:invV,games:gamesV,mines:minesV,crash:crashV,towers:towersV};
   $("#main").innerHTML=k=="case"?caseV(view.split(":")[1]):(V[k]||invV)();if(k=="up")ugRefresh();if(k=="inv")loadMyWithdrawals();if(k=="admin"){if(adT==="pr")loadAdminPromos();if(adT==="wd")loadAdminWithdrawals()}
 }
-function casesV(){
-  const list=[...C.filter(c=>c.ny),...C.filter(c=>!c.ny)].filter(c=>cfl=="all"||(cfl=="ny"?c.ny:!c.ny)),ad=advCount();
-  const chip=(v,t)=>`<button class="${cfl==v?"on":""}" onclick="setCf('${v}')">${t}</button>`;
-  return `<div class="hero" onclick="go('case:daily')"><div style="position:relative;z-index:1"><small>КЕЙС ДНЯ</small><b>Бесплатный подарок<br>каждый день</b><span>${dOk()?"Можно открыть сейчас":"Новый через "+left()}</span></div><div class="he">${IC3.rubup}</div></div>`
-  +`<div class="advb" onclick="go('advent')"><div class="adt"><small>АДВЕНТ-КАЛЕНДАРЬ</small><b>24 дверцы с подарками</b><div class="bar"><i style="width:${ad/24*100}%"></i></div><span>Открыто ${ad} из 24</span></div><div class="adi">🎄</div></div>`
-  +bpBan()+TG+`<h2>Кейсы<span class="cnt">${list.length}</span></h2><div class="chips">${chip("all","Все")}${chip("ny","❄ Новогодние")}${chip("cl","Классика")}</div><div class="cgrid">`
-  +list.map(c=>`<div class="cc" data-case="${c.skin||c.id}" style="--a:${c.col}" onclick="go('case:${c.id}')"><div class="ce">${c.e}${c.ny?'<i class="bdg">NEW</i>':""}</div><div><b>${c.n}${c.nw?'<i class="nw">NEW</i>':""}</b><span class="mut">${c.free?(dOk()?"Можно открыть сейчас":"Новый через "+left()):"Возврат игроку ~"+Math.round(c.ev/c.cost*100)+"%"}</span></div><span class="tag">${c.free?"бесплатно":fmt(c.cost)+" ★"}</span></div>`).join("")+`</div><p class="note">Звёзды и подарки в игре виртуальные. Условия получения призов смотри в канале.</p>`;
+const CASE_GROUPS=[
+  {id:"free",label:"Бесплатные",title:"БЕСПЛАТНО",desc:"Ежедневные открытия",accent:"#f5c65c",ids:["daily"]},
+  {id:"start",label:"Для старта",title:"ДЛЯ СТАРТА",desc:"Доступные кейсы, чтобы начать",accent:"#69d9b0",ids:["rubup","novice","bomzh"]},
+  {id:"basic",label:"Базовые",title:"БАЗОВЫЕ КЕЙСЫ",desc:"Знакомые кейсы с разной стоимостью",accent:"#8ea7ff",ids:["gold","classic","major"]},
+  {id:"theme",label:"Тематические",title:"ТЕМАТИЧЕСКИЕ",desc:"Отдельные подборки и специальные дропы",accent:"#d18cff",ids:["blessed","allin","cyber","sweet","royal","fire"]},
+  {id:"premium",label:"Премиум",title:"ПРЕМИУМ",desc:"Повышенный уровень и редкие подарки",accent:"#ffc46b",ids:["lux","elit","prem","rich","bogach","vip100k"]},
+  {id:"season",label:"Сезонные",title:"СЕЗОННЫЕ",desc:"Праздничные коллекции",accent:"#75d7ff",ids:["newyear"]}
+];
+let cfl="all",caseQuery="",caseSort="default";
+const caseCatalogEsc=t=>String(t??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const setCf=v=>{cfl=v;render()};
+const setCaseSort=v=>{caseSort=v;render()};
+function filterCaseCards(value){
+  caseQuery=String(value||"").toLocaleLowerCase("ru-RU").trim();
+  let total=0;
+  document.querySelectorAll(".case-card-section").forEach(section=>{
+    let count=0;
+    section.querySelectorAll(".cc[data-search]").forEach(card=>{
+      const show=!caseQuery||card.dataset.search.includes(caseQuery);
+      card.classList.toggle("case-hidden",!show);
+      if(show)count++;
+    });
+    section.classList.toggle("case-hidden",count===0);
+    const counter=section.querySelector(".case-section-count");
+    if(counter)counter.textContent=count+" "+(count===1?"кейс":count<5?"кейса":"кейсов");
+    total+=count;
+  });
+  const empty=document.querySelector("#case-no-results");
+  if(empty)empty.classList.toggle("case-hidden",total>0);
+  const totalNode=document.querySelector("#case-results-count");
+  if(totalNode)totalNode.textContent=total+" "+(total===1?"кейс":total<5?"кейса":"кейсов");
 }
-let cfl="all";const setCf=v=>{cfl=v;render()};
+function casesV(){
+  const ad=advCount(),query=caseQuery.toLocaleLowerCase("ru-RU").trim();
+  const cats=CASE_GROUPS.map(g=>({...g,cases:C.filter(c=>g.ids.includes(c.id))}));
+  const totalCases=cats.reduce((n,g)=>n+g.cases.length,0);
+  const selected=cfl==="all"?cats:cats.filter(g=>g.id===cfl);
+  const sections=selected.map(g=>{
+    let list=g.cases.filter(c=>!query||(c.n+" "+(c.desc||"")).toLocaleLowerCase("ru-RU").includes(query));
+    if(caseSort==="cheap")list.sort((x,y)=>x.cost-y.cost);
+    if(caseSort==="expensive")list.sort((x,y)=>y.cost-x.cost);
+    if(!list.length)return "";
+    const cards=list.map(c=>'<div class="cc" data-case="'+(c.skin||c.id)+'" data-search="'+caseCatalogEsc((c.n+" "+(c.desc||"")).toLocaleLowerCase("ru-RU"))+'" style="--a:'+c.col+'" onclick="go(\'case:'+c.id+'\')"><div class="ce">'+c.e+(c.ny?'<i class="bdg">NEW</i>':"")+'</div><div class="case-card-copy"><b>'+c.n+(c.nw?'<i class="nw">NEW</i>':"")+'</b><span class="mut">'+(c.free?(dOk()?"Можно открыть сейчас":"Новый через "+left()):"Возврат игроку ~"+Math.round(c.ev/c.cost*100)+"%")+'</span></div><span class="tag">'+(c.free?"бесплатно":fmt(c.cost)+" ★")+'</span></div>').join("");
+    return '<section class="case-card-section" style="--case-accent:'+g.accent+'"><div class="case-section-heading"><div class="case-section-title"><span class="case-section-spark">◆</span><div><h2>'+g.title+'</h2><p>'+g.desc+'</p></div></div><span class="case-section-count">'+list.length+' '+(list.length===1?"кейс":list.length<5?"кейса":"кейсов")+'</span></div><div class="cgrid">'+cards+'</div></section>';
+  }).join("");
+  const q=caseCatalogEsc(caseQuery);
+  const categoryTabs='<button class="'+(cfl==="all"?"on":"")+'" onclick="setCf(\'all\')">Все <span>'+totalCases+'</span></button>'+cats.map(g=>'<button class="'+(cfl===g.id?"on":"")+'" onclick="setCf(\''+g.id+'\')">'+g.label+' <span>'+g.cases.length+'</span></button>').join("");
+  return '<div class="hero" onclick="go(\'case:daily\')"><div style="position:relative;z-index:1"><small>КЕЙС ДНЯ</small><b>Бесплатный подарок<br>каждый день</b><span>' +(dOk()?"Можно открыть сейчас":"Новый через "+left())+'</span></div><div class="he">'+IC3.rubup+'</div></div>'
+  +'<div class="advb" onclick="go(\'advent\')"><div class="adt"><small>АДВЕНТ-КАЛЕНДАРЬ</small><b>24 дверцы с подарками</b><div class="bar"><i style="width:'+(ad/24*100)+'%"></i></div><span>Открыто '+ad+' из 24</span></div><div class="adi">🎄</div></div>'
+  +bpBan()+TG
+  +'<div class="case-catalog-head"><div><h2>Каталог кейсов <span class="cnt">'+totalCases+'</span></h2><p>Все кейсы разложены по темам и уровням</p></div><span id="case-results-count">'+totalCases+' кейсов</span></div>'
+  +'<div class="case-catalog-tools"><label class="case-search"><span aria-hidden="true">⌕</span><input id="case-catalog-search" type="search" value="'+q+'" placeholder="Кейс, тема или подарок" autocomplete="off" oninput="filterCaseCards(this.value)"></label><label class="case-sort"><span>Сортировка</span><select onchange="setCaseSort(this.value)"><option value="default" '+(caseSort==="default"?"selected":"") +'>По умолчанию</option><option value="cheap" '+(caseSort==="cheap"?"selected":"") +'>Сначала дешевле</option><option value="expensive" '+(caseSort==="expensive"?"selected":"") +'>Сначала дороже</option></select></label></div>'
+  +'<div class="case-category-tabs">'+categoryTabs+'</div><div class="case-catalog-sections">'+sections+'</div><div id="case-no-results" class="'+(sections?"case-hidden":"")+'">По этому запросу кейсов не найдено.</div>'
+  +'<p class="note">Звёзды и подарки в игре виртуальные. Условия получения призов смотри в канале.</p>';
+}
 /* ===== Адвент-календарь ===== */
 {const Y=new Date().getFullYear();if(S.advY!==Y){S.adv={};S.advY=Y;delete S.advLast}}
 const advDay=()=>{const d=new Date();return d.getMonth()==11?d.getDate():0};
